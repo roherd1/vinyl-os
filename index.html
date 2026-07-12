@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VINYL OS</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VINYL OS">
+  <meta name="theme-color" content="#080808">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" id="pwaManifest">
+  <link rel="apple-touch-icon" id="appleTouchIcon">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #080808;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --accent: #e8ff3c;
+    --accent2: #ff3c6e;
+    --text: #f0f0f0;
+    --muted: #666;
+    --dim: #333;
+    
+    /* Camelot colors */
+    --c1A: #ff6b6b; --c2A: #ff9f40; --c3A: #ffd93d; --c4A: #6bcb77;
+    --c5A: #4d96ff; --c6A: #a855f7; --c7A: #ec4899; --c8A: #14b8a6;
+    --c9A: #f97316; --c10A: #84cc16; --c11A: #06b6d4; --c12A: #8b5cf6;
+    --c1B: #ff8e8e; --c2B: #ffb86b; --c3B: #ffe066; --c4B: #8de09d;
+    --c5B: #7ab1ff; --c6B: #c084fc; --c7B: #f472b6; --c8B: #2dd4bf;
+    --c9B: #fb923c; --c10B: #a3e635; --c11B: #22d3ee; --c12B: #a78bfa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(8,8,8,0.95);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--accent);
+  }
+
+  .logo span { color: var(--muted); font-size: 12px; display: block; font-family: 'Space Mono', monospace; letter-spacing: 2px; margin-top: -4px; }
+
+  nav { display: flex; gap: 4px; }
+
+  .nav-btn {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 7px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+
+  .nav-btn:hover { color: var(--text); border-color: var(--border); }
+  .nav-btn.active { color: var(--accent); border-color: var(--accent); background: rgba(232,255,60,0.05); }
+
+  .header-right { display: flex; align-items: center; gap: 12px; }
+
+  .record-count {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 4px;
+  }
+
+  .record-count span { color: var(--accent); }
+
+  /* ── TABS ── */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── LIBRARY TAB ── */
+  .library-container { padding: 24px 28px; }
+
+  .library-toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 200px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+
+  select.filter-select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 700;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #d4e835; transform: translateY(-1px); }
+  .btn.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .btn.secondary:hover { border-color: var(--accent); color: var(--accent); background: rgba(232,255,60,0.05); }
+  .btn.danger { background: var(--accent2); color: #fff; }
+
+  .vinyl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  .vinyl-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: all 0.2s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .vinyl-card:hover { border-color: var(--dim); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+  .vinyl-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .camelot-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+    color: #000;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-title a { color: var(--accent); text-decoration: none; }
+  .card-title a:hover { text-decoration: underline; }
+
+  .card-body { padding: 10px 14px; }
+
+  .track-list { list-style: none; }
+
+  .track-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 12px;
+  }
+
+  .track-item:last-child { border-bottom: none; }
+
+  .track-side {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    width: 16px;
+    flex-shrink: 0;
+  }
+
+  .track-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .track-meta {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: var(--surface2);
+    white-space: nowrap;
+  }
+
+  .tag.bpm { color: var(--text); }
+  .tag.key { color: var(--accent); border-color: rgba(232,255,60,0.3); background: rgba(232,255,60,0.05); }
+
+  /* ── CAMELOT WHEEL TAB ── */
+  .wheel-container {
+    padding: 24px 28px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .wheel-svg-wrap {
+    position: relative;
+    width: 420px;
+    flex-shrink: 0;
+  }
+
+  #camelotWheel { width: 420px; height: 420px; }
+
+  .wheel-segment {
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .wheel-segment:hover { opacity: 0.85; }
+  .wheel-segment.active { filter: brightness(1.3) drop-shadow(0 0 8px currentColor); }
+
+  .wheel-legend {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 16px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .wheel-legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .affinity-panel {
+    flex: 1;
+  }
+
+  .affinity-panel h3 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 22px;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+    color: var(--accent);
+  }
+
+  .affinity-panel p { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+  .affinity-group { margin-bottom: 20px; }
+
+  .affinity-group-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .affinity-group-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .affinity-tracks {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .affinity-track-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .affinity-track-item:hover { border-color: var(--accent); background: rgba(232,255,60,0.04); }
+
+  /* ── PERFORMANCE TAB ── */
+  .perf-container { padding: 24px 28px; }
+
+  .perf-header { margin-bottom: 24px; }
+  .perf-header h2 { font-family: 'Bebas Neue', cursive; font-size: 32px; letter-spacing: 3px; color: var(--accent); }
+  .perf-header p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .perf-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .perf-now-playing {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .perf-now-playing::before {
+    content: 'NOW PLAYING';
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    opacity: 0.6;
+  }
+
+  .now-playing-badge {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: #000;
+    margin-bottom: 12px;
+  }
+
+  .now-playing-title { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+  .now-playing-artist { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .now-playing-meta { display: flex; gap: 8px; }
+
+  .perf-suggestions {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+
+  .perf-suggestions h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .suggestion-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+    margin-bottom: 4px;
+  }
+
+  .suggestion-item:hover { background: var(--surface2); border-color: var(--border); }
+
+  .suggestion-affinity {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    padding: 3px 7px;
+    border-radius: 3px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .affinity-perfect { background: rgba(107,203,119,0.2); color: #6bcb77; border: 1px solid rgba(107,203,119,0.3); }
+  .affinity-good { background: rgba(232,255,60,0.1); color: var(--accent); border: 1px solid rgba(232,255,60,0.2); }
+  .affinity-ok { background: rgba(255,159,64,0.15); color: #ff9f40; border: 1px solid rgba(255,159,64,0.2); }
+
+  .suggestion-info { flex: 1; min-width: 0; }
+  .suggestion-name { font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .suggestion-album { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .setlist-section {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 4px;
+  }
+
+  .setlist-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .setlist-header h3 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 20px;
+    letter-spacing: 2px;
+  }
+
+  .setlist { display: flex; flex-direction: column; gap: 4px; }
+
+  .setlist-entry {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--surface2);
+    border-radius: 4px;
+    font-size: 12px;
+  }
+
+  .setlist-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    width: 20px;
+    text-align: right;
+  }
+
+  .setlist-connector {
+    font-size: 10px;
+    color: var(--muted);
+    padding: 2px 6px;
+    background: var(--surface);
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  /* ── ADD TRACK TAB ── */
+  .add-container { padding: 24px 28px; max-width: 900px; }
+
+  .add-container h2 { font-family: 'Bebas Neue', cursive; font-size: 32px; letter-spacing: 3px; color: var(--accent); margin-bottom: 6px; }
+  .add-container > p { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+
+  .add-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .add-section h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .url-input-row { display: flex; gap: 10px; }
+
+  .url-input-row input { flex: 1; }
+
+  .manual-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--muted); }
+
+  .fetch-status {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+    display: none;
+  }
+
+  .fetch-status.loading { display: block; background: rgba(232,255,60,0.05); border: 1px solid rgba(232,255,60,0.2); color: var(--accent); }
+  .fetch-status.success { display: block; background: rgba(107,203,119,0.05); border: 1px solid rgba(107,203,119,0.2); color: #6bcb77; }
+  .fetch-status.error { display: block; background: rgba(255,60,110,0.05); border: 1px solid rgba(255,60,110,0.2); color: var(--accent2); }
+
+  .preview-tracks { margin-top: 14px; }
+  .preview-track {
+    display: grid;
+    grid-template-columns: 30px 1fr 80px 70px 80px;
+    gap: 8px;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .preview-track:first-child { border-top: 1px solid var(--border); }
+  .preview-track input { padding: 4px 8px; font-size: 11px; }
+
+  /* ── MODALS ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .modal h3 { font-family: 'Bebas Neue', cursive; font-size: 24px; letter-spacing: 2px; margin-bottom: 16px; color: var(--accent); }
+  .modal-close { float: right; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 20px; }
+
+  /* ── IMPORT BANNER ── */
+  .import-banner {
+    background: rgba(232,255,60,0.05);
+    border: 1px solid rgba(232,255,60,0.2);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+  }
+
+  .import-banner strong { color: var(--accent); font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 1px; }
+
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--muted);
+  }
+
+  .empty-state h3 { font-family: 'Bebas Neue', cursive; font-size: 24px; letter-spacing: 2px; margin-bottom: 8px; color: var(--dim); }
+
+  /* ── VINYL LIST VIEW ── */
+  .view-toggle { display: flex; gap: 4px; }
+  .view-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.15s;
+  }
+  .view-btn.active { color: var(--accent); border-color: var(--accent); }
+
+  .vinyl-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .vinyl-table th {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .vinyl-table th:hover { color: var(--text); }
+
+  .vinyl-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: middle;
+  }
+
+  .vinyl-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 18px;
+    font-size: 13px;
+    z-index: 500;
+    transform: translateY(60px);
+    opacity: 0;
+    transition: all 0.3s;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: #6bcb77; color: #6bcb77; }
+  .toast.error { border-color: var(--accent2); color: var(--accent2); }
+
+  /* ── CAMELOT GRID ── */
+  .camelot-grid-view {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .camelot-cell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .camelot-cell:hover { transform: translateY(-2px); }
+  .camelot-cell.selected { box-shadow: 0 0 0 2px var(--accent); }
+
+  .camelot-cell-header {
+    padding: 6px;
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #000;
+  }
+
+  .camelot-cell-tracks {
+    padding: 6px;
+    font-size: 10px;
+    color: var(--muted);
+    min-height: 30px;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .wheel-container { grid-template-columns: 1fr; }
+    .wheel-svg-wrap { width: 100%; }
+    #camelotWheel { width: 100%; height: auto; }
+    .perf-layout { grid-template-columns: 1fr; }
+    .manual-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">VINYL OS <span>DJ LIBRARY MANAGER</span></div>
+  <nav>
+    <button class="nav-btn active" onclick="switchTab('library')">📀 Library</button>
+    <button class="nav-btn" onclick="switchTab('camelot')">🎡 Camelot</button>
+    <button class="nav-btn" onclick="switchTab('performance')">🎧 Performance</button>
+    <button class="nav-btn" onclick="switchTab('add')">➕ Add Record</button>
+  </nav>
+  <div class="header-right">
+    <div class="record-count">VINILOS: <span id="recordCountDisplay">0</span></div>
+    <button class="btn secondary" onclick="exportData()">⬇ Export</button>
+    <button class="btn secondary" onclick="document.getElementById('importFile').click()">⬆ Import</button>
+    <input type="file" id="importFile" accept=".json,.csv" style="display:none" onchange="importData(event)">
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════ LIBRARY -->
+<div id="tab-library" class="tab-content active">
+  <div class="library-container">
+    
+    <div id="importBanner" class="import-banner" style="display:none">
+      <div class="spinner"></div>
+      <div><strong>IMPORTANDO DESDE GOOGLE SHEETS</strong><br>Cargando tu colección de vinilos...</div>
+    </div>
+
+    <div class="library-toolbar">
+      <input type="text" class="search-input" id="searchInput" placeholder="Buscar por título, artista, key..." oninput="renderLibrary()">
+      <select class="filter-select" id="keyFilter" onchange="renderLibrary()">
+        <option value="">Todas las keys</option>
+      </select>
+      <select class="filter-select" id="bpmFilter" onchange="renderLibrary()">
+        <option value="">Todos los BPM</option>
+        <option value="120-130">120–130</option>
+        <option value="130-140">130–140</option>
+        <option value="140-150">140–150</option>
+        <option value="150-160">150–160</option>
+        <option value="160-180">160–180</option>
+      </select>
+      <div class="view-toggle">
+        <button class="view-btn active" id="gridViewBtn" onclick="setView('grid')">⊞</button>
+        <button class="view-btn" id="listViewBtn" onclick="setView('list')">☰</button>
+      </div>
+      <button class="btn" onclick="switchTab('add')">+ Add Vinyl</button>
+    </div>
+
+    <div id="libraryGrid" class="vinyl-grid"></div>
+    <table id="libraryTable" class="vinyl-table" style="display:none">
+      <thead>
+        <tr>
+          <th onclick="sortTable('key')">KEY ↕</th>
+          <th onclick="sortTable('album')">ÁLBUM ↕</th>
+          <th onclick="sortTable('track')">TRACK ↕</th>
+          <th onclick="sortTable('bpm')">BPM ↕</th>
+          <th>CAMELOT</th>
+          <th>DURACIÓN</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ CAMELOT -->
+<div id="tab-camelot" class="tab-content">
+  <div style="padding:24px 28px">
+
+    <!-- Key name display -->
+    <div id="wheelKeyDisplay" style="text-align:center;margin-bottom:20px;min-height:56px">
+      <div style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--muted);margin-bottom:6px">SELECCIONA UNA TONALIDAD EN LA RUEDA</div>
+      <div id="wheelKeyName" style="font-family:'Bebas Neue',cursive;font-size:36px;letter-spacing:4px;color:var(--accent);display:none"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:start">
+
+      <!-- WHEEL -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+        <svg id="camelotWheel" viewBox="0 0 460 460" xmlns="http://www.w3.org/2000/svg" style="width:min(460px,90vw);height:min(460px,90vw);cursor:pointer"></svg>
+        <div style="display:flex;gap:20px;font-size:11px;font-family:'Space Mono',monospace;color:var(--muted)">
+          <div style="display:flex;align-items:center;gap:6px"><div style="width:10px;height:10px;border-radius:50%;background:#888;opacity:0.55"></div>Inner = menor (A)</div>
+          <div style="display:flex;align-items:center;gap:6px"><div style="width:10px;height:10px;border-radius:50%;background:#888"></div>Outer = mayor (B)</div>
+        </div>
+      </div>
+
+      <!-- RESULTS PANEL -->
+      <div id="camelotResultsPanel" style="min-width:0">
+        <div class="empty-state" id="camelotEmptyState">
+          <h3 style="color:var(--dim)">← TOCA LA RUEDA</h3>
+          <p>Selecciona cualquier tonalidad para ver<br>qué tracks de tu colección combinan</p>
+        </div>
+        <div id="camelotResults" style="display:none"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ PERFORMANCE -->
+<div id="tab-performance" class="tab-content">
+  <div class="perf-container">
+    <div class="perf-header">
+      <h2>🎧 PERFORMANCE MODE</h2>
+      <p>Selecciona el track que estás tocando y descubre las mejores mezclas de tu colección</p>
+    </div>
+
+    <div style="margin-bottom:20px; display:flex; gap:12px; flex-wrap:wrap; align-items:center">
+      <select id="trackSelector" style="flex:1; min-width:200px; padding:10px 14px; font-size:13px" onchange="selectTrackForPerf()">
+        <option value="">— Selecciona un track para comenzar —</option>
+      </select>
+      <button class="btn secondary" onclick="clearPerf()">✕ Limpiar</button>
+      <button class="btn secondary" onclick="exportSetlist()">⬇ Exportar setlist</button>
+    </div>
+
+    <div id="perfContent" style="display:none">
+      <div style="display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start">
+
+        <!-- LEFT: Now Playing + Setlist -->
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+          <!-- Now Playing card -->
+          <div class="perf-now-playing" id="nowPlayingCard"></div>
+
+          <!-- Setlist -->
+          <div class="setlist-section">
+            <div class="setlist-header">
+              <h3>📋 SETLIST</h3>
+              <button class="btn secondary" style="padding:6px 12px;font-size:10px" onclick="clearSetlist()">LIMPIAR</button>
+            </div>
+            <div class="setlist" id="setlist"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Suggestions grouped by compatibility -->
+        <div>
+          <div style="font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:3px;color:var(--accent);margin-bottom:16px">🎯 MEZCLAS COMPATIBLES</div>
+          <div id="perfSuggestions"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div id="perfEmpty" class="empty-state">
+      <h3>SELECCIONA UN TRACK</h3>
+      <p>Elige el primer track de tu set para comenzar</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ ADD RECORD -->
+<div id="tab-add" class="tab-content">
+  <div class="add-container">
+    <h2>➕ ADD VINYL</h2>
+    <p>Añade un nuevo vinilo a tu colección manualmente o auto-importa desde Bandcamp/Beatport</p>
+
+    <div class="add-section" style="border-color: rgba(232,255,60,0.25); background: rgba(232,255,60,0.03)">
+      <h3>🤖 AUTO-FETCH — VÍA CLAUDE CHAT</h3>
+      <div style="display:flex; gap:16px; align-items:flex-start; margin-bottom:14px">
+        <div style="flex:1; font-size:12px; color:var(--muted); line-height:1.8">
+          <div style="color:var(--text); font-size:13px; margin-bottom:8px">Esta función requiere usar el widget en el chat de Claude:</div>
+          <div><span style="color:var(--accent); font-family:'Space Mono',monospace; font-size:11px">PASO 1</span> — En el chat de Claude, usa el widget de búsqueda para pegar tu URL</div>
+          <div><span style="color:var(--accent); font-family:'Space Mono',monospace; font-size:11px">PASO 2</span> — La IA extrae el tracklist y te muestra la tabla editable</div>
+          <div><span style="color:var(--accent); font-family:'Space Mono',monospace; font-size:11px">PASO 3</span> — Haz click en "Copiar JSON" en el widget</div>
+          <div><span style="color:var(--accent); font-family:'Space Mono',monospace; font-size:11px">PASO 4</span> — Pega el JSON aquí abajo y haz click en "Importar"</div>
+        </div>
+        <div style="width:1px; background:var(--border); align-self:stretch"></div>
+        <div style="font-size:11px; color:var(--muted); font-family:'Space Mono',monospace; line-height:1.6; flex-shrink:0">
+          <div style="color:var(--dim); margin-bottom:4px">¿Por qué no directo?</div>
+          Los navegadores bloquean<br>llamadas a APIs externas<br>desde archivos HTML locales.<br>El chat de Claude sí tiene<br>acceso a la API.
+        </div>
+      </div>
+    </div>
+
+    <div class="add-section" style="border-color: rgba(6,182,212,0.3); background: rgba(6,182,212,0.03)">
+      <h3>📋 IMPORTAR JSON DEL CHAT</h3>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px">Pega aquí el JSON copiado desde el widget de búsqueda del chat de Claude:</p>
+      <textarea id="jsonImportArea" rows="6" placeholder='{"title":"...","artist":"...","link":"...","tracks":[{"side":"A1","name":"...","bpm":140,"camelot":"6A","duration":"7:30"}]}' style="width:100%;font-family:'Space Mono',monospace;font-size:11px;resize:vertical;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:4px;outline:none"></textarea>
+      <div style="margin-top:10px; display:flex; gap:10px; align-items:center">
+        <button class="btn" onclick="importFromJSON()">✓ IMPORTAR</button>
+        <button class="btn secondary" onclick="document.getElementById('jsonImportArea').value=''">✕ LIMPIAR</button>
+      </div>
+      <div id="jsonImportStatus" class="fetch-status"></div>
+    </div>
+
+    <div class="add-section">
+      <h3>✏️ AÑADIR MANUALMENTE</h3>
+      <div class="manual-grid" style="margin-bottom:14px">
+        <div class="form-group" style="grid-column: 1/-1">
+          <label>Título del álbum / release</label>
+          <input type="text" id="manualAlbum" placeholder="Ej: Vault Series 001">
+        </div>
+        <div class="form-group" style="grid-column: 1/-1">
+          <label>Link (Bandcamp / Beatport)</label>
+          <input type="url" id="manualLink" placeholder="https://...">
+        </div>
+        <div class="form-group" style="grid-column: 1/-1">
+          <label>Artista / Label</label>
+          <input type="text" id="manualArtist" placeholder="Nombre del artista o sello">
+        </div>
+      </div>
+      
+      <div style="margin-bottom:10px">
+        <div style="font-family:'Space Mono',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:8px">TRACKS</div>
+        <div id="manualTrackList">
+          <div class="preview-track" style="font-family:'Space Mono',monospace; font-size:9px; letter-spacing:1px; color:var(--muted); padding:4px 0 8px">
+            <div>LADO</div><div>NOMBRE DEL TRACK</div><div>BPM</div><div>KEY</div><div>DURACIÓN</div>
+          </div>
+        </div>
+        <button class="btn secondary" style="margin-top:8px" onclick="addManualTrackRow()">+ Añadir track</button>
+      </div>
+
+      <button class="btn" onclick="saveManualAlbum()">💾 GUARDAR ÁLBUM</button>
+    </div>
+
+    <div class="add-section" style="border-color: rgba(232,255,60,0.2); background: rgba(232,255,60,0.02)">
+      <h3>📊 IMPORTAR DESDE GOOGLE SHEETS</h3>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:12px">Para importar tu colección desde Google Sheets, necesitas hacer el archivo público y pegar el link aquí:</p>
+      <div style="font-family:'Space Mono',monospace; font-size:11px; color:var(--muted); background:var(--surface2); padding:10px 14px; border-radius:4px; margin-bottom:12px; line-height:1.6">
+        1. En Google Sheets: Archivo → Compartir → Publicar en la web<br>
+        2. Selecciona "Valores separados por comas (.csv)"<br>
+        3. Copia el link generado y pégalo aquí:
+      </div>
+      <div class="url-input-row">
+        <input type="url" id="sheetsUrl" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="search-input">
+        <button class="btn" onclick="importFromSheets()">📥 IMPORTAR</button>
+      </div>
+      <div id="sheetsStatus" class="fetch-status"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL de track detail -->
+<div class="modal-overlay" id="trackModal" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <h3 id="modalTitle">Track Detail</h3>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+// DATA STORE
+// ═══════════════════════════════════════════════════════════════════════
+
+const CAMELOT_KEYS = {
+  // minor (A)
+  '1A':'Ab min','2A':'Eb min','3A':'Bb min','4A':'F min',
+  '5A':'C min','6A':'G min','7A':'D min','8A':'A min',
+  '9A':'E min','10A':'B min','11A':'F# min','12A':'Db min',
+  // major (B)
+  '1B':'B maj','2B':'F# maj','3B':'Db maj','4B':'Ab maj',
+  '5B':'Eb maj','6B':'Bb maj','7B':'F maj','8B':'C maj',
+  '9B':'G maj','10B':'D maj','11B':'A maj','12B':'E maj'
+};
+
+const KEY_TO_CAMELOT = {};
+Object.entries(CAMELOT_KEYS).forEach(([cam,key])=>{ KEY_TO_CAMELOT[key.toLowerCase()]=cam; KEY_TO_CAMELOT[cam.toLowerCase()]=cam; });
+
+
+function getCamelotColor(camKey) {
+  if (!camKey) return '#444';
+  const num = parseInt(camKey);
+  return CAM_COLORS[num] || '#444';
+}
+
+function normalizeCamelot(raw) {
+  if (!raw) return null;
+  const s = raw.toString().trim();
+  if (/^\d{1,2}[AB]$/i.test(s)) return s.toUpperCase();
+  const matched = KEY_TO_CAMELOT[s.toLowerCase()];
+  return matched || null;
+}
+
+// Initial demo data + placeholder for user's collection
+let db = {
+  albums: [],
+  tracks: []  // flat list for fast searching
+};
+
+// Demo data (a few records as example)
+const DEMO_ALBUMS = [
+  {
+    id: 'demo1',
+    title: 'Vault Series 001',
+    artist: 'Various Artists',
+    link: '',
+    tracks: [
+      { id:'d1t1', albumId:'demo1', side:'A1', name:'Obsidian Drift', bpm:138, key:'6A', camelot:'6A', duration:'7:32' },
+      { id:'d1t2', albumId:'demo1', side:'A2', name:'Fault Line', bpm:140, key:'7A', camelot:'7A', duration:'6:18' },
+      { id:'d1t3', albumId:'demo1', side:'B1', name:'Meridian', bpm:142, key:'8A', camelot:'8A', duration:'8:04' },
+      { id:'d1t4', albumId:'demo1', side:'B2', name:'Phase Gate', bpm:144, key:'8B', camelot:'8B', duration:'6:55' }
+    ]
+  },
+  {
+    id: 'demo2',
+    title: 'Subterranean EP',
+    artist: 'FASE / MØRK',
+    link: '',
+    tracks: [
+      { id:'d2t1', albumId:'demo2', side:'A', name:'Subterranean I', bpm:135, key:'5A', camelot:'5A', duration:'8:10' },
+      { id:'d2t2', albumId:'demo2', side:'B', name:'Subterranean II', bpm:137, key:'6A', camelot:'6A', duration:'7:45' }
+    ]
+  },
+  {
+    id: 'demo3',
+    title: 'TECH035 - Curated by ANNĒ',
+    artist: 'TECHNO Records',
+    link: '',
+    tracks: [
+      { id:'d3t1', albumId:'demo3', side:'A1', name:'Sequence 01', bpm:143, key:'11A', camelot:'11A', duration:'7:22' },
+      { id:'d3t2', albumId:'demo3', side:'A2', name:'Sequence 02', bpm:145, key:'12A', camelot:'12A', duration:'6:48' },
+      { id:'d3t3', albumId:'demo3', side:'B1', name:'Sequence 03', bpm:147, key:'1A', camelot:'1A', duration:'7:15' },
+      { id:'d3t4', albumId:'demo3', side:'B2', name:'Sequence 04', bpm:149, key:'2A', camelot:'2A', duration:'8:00' }
+    ]
+  }
+];
+
+const FULL_COLLECTION_DB = {"albums": [{"id": "amazingblaze_cantstop", "title": "Can't Stop EP", "artist": "Amazingblaze", "link": "", "genre": "Trance (Main Floor)"}, {"id": "999999999_ravereworks", "title": "Rave Reworks", "artist": "999999999", "link": "", "genre": "Electronic/Dance"}, {"id": "various_exhale_va004", "title": "Exhale VA004 (Part 1)", "artist": "Various", "link": "", "genre": "Electronic/Dance"}, {"id": "massano_inmysystem", "title": "In My System EP", "artist": "Massano", "link": "", "genre": "Progressive House/Techno"}, {"id": "cdw_asura", "title": "Asura EP", "artist": "Charlotte De Witte", "link": "", "genre": "Techno (Peak Time / Driving)"}, {"id": "cdw_overdrive", "title": "Overdrive EP", "artist": "Charlotte De Witte", "link": "", "genre": "Hard Dance / Hardcore / Neo Rave"}, {"id": "amelie_inmymind", "title": "In My Mind", "artist": "Amelie Lens", "link": "", "genre": "Hard Dance / Hardcore / Neo Rave"}, {"id": "alignment_attack", "title": "Attack EP", "artist": "Alignment", "link": "", "genre": "Hard Dance / Hardcore / Neo Rave"}, {"id": "cdw_universalconsciousness", "title": "Universal Consciousness EP", "artist": "Charlotte De Witte", "link": "", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "markbroom_mutated", "title": "Mutated Battle Breaks Vol.4", "artist": "Mark Broom", "link": "", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "offshore_crome", "title": "Crome", "artist": "Offshore Funk", "link": "", "genre": "House, Techno"}, {"id": "maceoplex_conjure", "title": "Conjure Infinity", "artist": "Maceo Plex", "link": "", "genre": "Techno (Peak Time / Driving)"}, {"id": "tonyverdi_newsummer", "title": "New Summer EP", "artist": "Tony Verdi vs. TactiK", "link": "", "genre": "Techno"}, {"id": "various_sardinian", "title": "Sardinian Sampler Vol. 1", "artist": "Various", "link": "", "genre": "Techno"}, {"id": "kaiak_punkt", "title": "Punkt (D.Lewis & Emix Rmx)", "artist": "KaiaK", "link": "", "genre": "Techno (Peak Time / Driving)"}, {"id": "victor_analoglife", "title": "Analog Life / Ain't Playin'", "artist": "Victor Santana / Shadow Runner", "link": "", "genre": "Techno, Electro"}, {"id": "robertmanos_before", "title": "Before It's All Gone", "artist": "Robert Manos", "link": "", "genre": "Techno (Peak Time / Driving)"}, {"id": "monomachine_traveller", "title": "Traveller EP", "artist": "Monomachine", "link": "", "genre": "House"}, {"id": "stephane_revolution", "title": "Revolution", "artist": "Stephane Malca", "link": "", "genre": "House"}, {"id": "huggotron_superkiller", "title": "Superkiller", "artist": "Huggotron", "link": "", "genre": "Techno, Electro"}, {"id": "gennaro_begformore", "title": "Begformore (Remix)", "artist": "Gennaro Le Fosse", "link": "", "genre": "Techno"}, {"id": "youngsters_confidential", "title": "Confidential Music Vol. 3", "artist": "The Youngsters", "link": "", "genre": "Techno (Peak Time / Driving)"}, {"id": "funkdvoid_diabla", "title": "Diabla / Sticker", "artist": "Funk D'void", "link": "https://www.beatport.com/search?q=Soma%20records%20funk%20d%27void%20diabla", "genre": "Trance, Tech House, Acid"}, {"id": "orinoko_mamakonda", "title": "Mama Konda (Hardfloor & Terry Lee Brown Jr. Remixes)", "artist": "Orinoko", "link": "", "genre": "Trance, Tech House, Acid"}, {"id": "aldo_fantasy", "title": "Fantasy", "artist": "Aldo*", "link": "", "genre": "House"}, {"id": "dorian_heaven", "title": "Heaven In Music", "artist": "Dorian Baker", "link": "", "genre": "House"}, {"id": "various_components2", "title": "Components II EP", "artist": "Various", "link": "", "genre": "Techno"}, {"id": "dwachman_nowords", "title": "No Words", "artist": "D'Wachman", "link": "", "genre": "Techno (Peak Time/Driving)"}, {"id": "humate_chooselife", "title": "Choose Life Remixes", "artist": "HUMATE", "link": "", "genre": "Trance (Main Floor) / Tech Trance"}, {"id": "chrismoss_phantacy", "title": "Phantacy EP", "artist": "Chris Moss Acid", "link": "", "genre": "Techno (Peak Time / Driving)"}, {"id": "boss_notime", "title": "No Time To Criticize", "artist": "Boss System", "link": "", "genre": "Italodance"}, {"id": "heiss_va001", "title": "HEISS - VA001", "artist": "Various", "link": "", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "tomhades_token", "title": "Token", "artist": "Tom Hades", "link": "", "genre": "Techno"}, {"id": "citemuaj_technostalgia", "title": "Technostalgia 1", "artist": "Citemuaj & Niram Iuqani", "link": "", "genre": "Techno"}, {"id": "nagano_asama", "title": "Asama", "artist": "Nagano Kitchen", "link": "", "genre": "Techno"}, {"id": "various_comander", "title": "Comander", "artist": "Various", "link": "", "genre": "Progressive House, Tech House, Tribal House"}, {"id": "djvibe_lisbon", "title": "Underground Sound Of Lisbon", "artist": "DJ Vibe", "link": "", "genre": "Progressive House, Tech House, Tribal House"}, {"id": "farfa_tartana", "title": "Tartana / The Kings Of Dirty Gold", "artist": "Francesco Farfa", "link": "", "genre": "Techno"}, {"id": "amelie_youandme", "title": "You And Me", "artist": "Amelie Lens", "link": "", "genre": "Techno / Trance"}, {"id": "argy_newworld", "title": "New World", "artist": "Argy", "link": "", "genre": "Techno / Trance"}, {"id": "album_1780162897678", "title": "TECH035 curated by ANNĒ", "artist": "TECHNO Records", "link": "https://www.beatport.com/es/release/daughter-of-the-wind/5775737?srsltid=AfmBOorDLoK3T-lPtS8pWvDrqs0mbxGFtyrE1lId644dACBwhNhmOnbo"}, {"id": "album_1780168526344", "title": "PROTOCYBERPUNK", "artist": "KAOS15", "link": "https://hectoroaks.bandcamp.com/album/protocyberpunk"}, {"id": "album_1780168812480", "title": "Culture Shock", "artist": "Human Safari / MR036", "link": "https://www.beatport.com/release/culture-shock/5152318"}, {"id": "album_1780173398004", "title": "Symbiosis III", "artist": "SERA J & ANNE / MR042", "link": "https://www.beatport.com/release/symbiosis-iii/5729879"}, {"id": "album_1780173677004", "title": "Symbiosis II", "artist": "SERA J & ANNĒ / MR030", "link": "https://www.beatport.com/release/symbiosis-ii/4819545"}, {"id": "album_1780174119950", "title": "Symbiosis", "artist": "ANNĒ & Sera J", "link": "https://www.beatport.com/release/symbiosis/4334810"}, {"id": "album_1780176521081", "title": "Catharsis", "artist": "Lars Huismann / MR024", "link": "https://www.beatport.com/release/catharsis/4563431"}, {"id": "album_1780429137309", "title": "Federation of Rytm III", "artist": "Various / MR020", "link": "https://www.beatport.com/es/release/federation-of-rytm-iii/4384786?srsltid=AfmBOorJZsM0S9TpYlGdjWhcl9tEov_VJnOh2aW715NPvBks4kua-Lrd"}, {"id": "album_1780433111885", "title": "Federation Of Rytm II", "artist": "Various / MR010", "link": "https://www.beatport.com/es/release/federation-of-rytm-ii/4021477"}, {"id": "album_1780433279351", "title": "Sounds from the Past II", "artist": "Lars Huismann / MR007", "link": "https://www.beatport.com/es/release/sounds-from-the-past-ii/3923037"}, {"id": "album_1780433461841", "title": "Sounds From The Past III", "artist": "Lars Huismann / MR013", "link": "https://www.beatport.com/es/release/sounds-from-the-past-iii/4129300"}, {"id": "album_1783615679873", "title": "DOLD EP", "artist": "Dold, Caricia", "link": "https://www.beatport.com/es/release/carcia-003/6805778"}, {"id": "album_1783615964288", "title": "Traces of Spring - Downside", "artist": "Downside, Fuse Imprint", "link": "https://fuseimprint.bandcamp.com/album/traces-of-spring"}, {"id": "album_1783616163057", "title": "Train Dreams EP", "artist": "", "link": "https://vaultrecords.bandcamp.com/album/train-dreams-ep"}, {"id": "album_1783617001819", "title": "Midnight Cuts EP [MLKL046]", "artist": "VA. Molekül", "link": "https://molekul.bandcamp.com/album/midnight-cuts-ep-mlkl046"}, {"id": "album_1783622764406", "title": "Time in Motion [SK11X015]", "artist": "Altinbas, Cirkle", "link": "https://skeleven.bandcamp.com/album/time-in-motion-sk11x015"}, {"id": "album_1783622961225", "title": "Reality Check EP", "artist": "Mark Broom", "link": "https://blueprintrecords.bandcamp.com/album/reality-check"}, {"id": "album_1783623857542", "title": "Skydivers EP", "artist": "ANNĒ, Vault Records", "link": "https://vaultrecords.bandcamp.com/album/skydivers-ep"}, {"id": "album_1783629966976", "title": "Midnight Cuts EP [MLKL046]", "artist": "VA/Molekül", "link": "https://molekul.bandcamp.com/album/midnight-cuts-ep-mlkl046"}, {"id": "album_1783631576506", "title": "ANNĒ - Metallic Tapes", "artist": "ANNĒ, Blind Harmonies", "link": "https://blindharmonies.bandcamp.com/album/ann-metallic-tapes"}, {"id": "album_1783631807870", "title": "Seclusion 13130 002", "artist": "VA/SECLUSION", "link": "https://seclusion13130.bandcamp.com/album/13130-002"}, {"id": "album_1783631942516", "title": "Intrinsic Drive EP", "artist": "", "link": "https://mutual-rytm.bandcamp.com/album/intrinsic-drive"}, {"id": "album_1783642753906", "title": "Flow", "artist": "Deetron", "link": "https://mutual-rytm.bandcamp.com/album/flow"}, {"id": "album_1783643388373", "title": "Zeitgeist EP", "artist": "Lars Huismann, Vault Records", "link": "https://vaultrecords.bandcamp.com/album/zeitgeist-ep"}, {"id": "album_1783643903760", "title": "Funk Matter EP", "artist": "Alek Biotic", "link": "https://www.beatport.com/es/release/funk-matter-ep/3453"}, {"id": "album_1783644140272", "title": "Black Water EP", "artist": "Octave One, 430 West", "link": "https://www.beatport.com/es/release/black-water/1412192"}, {"id": "album_1783644540029", "title": "Body Whispers EP", "artist": "Chlär, Vault Records", "link": "https://vaultrecords.bandcamp.com/album/body-whispers-ep"}, {"id": "album_1783645513016", "title": "Various – Vault Sessions 10 Years - VS10YRS", "artist": "VA, Vault Records", "link": "https://www.beatport.com/es/release/vault-sessions-10-years-vs10yrs/4912093"}, {"id": "album_1783647171732", "title": "Various – Vault Sessions 11 Years - VS11YRS", "artist": "VA, Vault Records", "link": "https://www.discogs.com/de/release/37263336-Various-Vault-Sessions-11-Years-VS11YRS"}], "tracks": [{"id": "amazingblaze_cantstop_t0", "albumId": "amazingblaze_cantstop", "side": "A1", "name": "Can't Stop", "bpm": 143, "camelot": "4A", "duration": "5:52", "genre": "Trance (Main Floor)"}, {"id": "amazingblaze_cantstop_t1", "albumId": "amazingblaze_cantstop", "side": "A2", "name": "Got The Vibe", "bpm": 145, "camelot": "1B", "duration": "6:31", "genre": "Trance (Main Floor)"}, {"id": "amazingblaze_cantstop_t2", "albumId": "amazingblaze_cantstop", "side": "B1", "name": "Enter The Rave", "bpm": 146, "camelot": "1A", "duration": "5:37", "genre": "Trance (Main Floor)"}, {"id": "amazingblaze_cantstop_t3", "albumId": "amazingblaze_cantstop", "side": "B2", "name": "On The Grind", "bpm": 145, "camelot": "2A", "duration": "6:06", "genre": "Trance (Main Floor)"}, {"id": "999999999_ravereworks_t0", "albumId": "999999999_ravereworks", "side": "A", "name": "Love 4 Rave", "bpm": 67, "camelot": "11B", "duration": "5:53", "genre": "Electronic/Dance"}, {"id": "999999999_ravereworks_t1", "albumId": "999999999_ravereworks", "side": "B", "name": "Rave 4 Love", "bpm": 133, "camelot": "4A", "duration": "5:01", "genre": "Electronic/Dance"}, {"id": "various_exhale_va004_t0", "albumId": "various_exhale_va004", "side": "A1", "name": "NEMESIS", "bpm": 143, "camelot": "9B", "duration": "4:37", "genre": "Electronic/Dance"}, {"id": "various_exhale_va004_t1", "albumId": "various_exhale_va004", "side": "A2", "name": "LSD REACTION", "bpm": 145, "camelot": "10B", "duration": "6:32", "genre": "Electronic/Dance"}, {"id": "various_exhale_va004_t2", "albumId": "various_exhale_va004", "side": "B1", "name": "FUTURE ENERGY", "bpm": 147, "camelot": "6B", "duration": "3:11", "genre": "Electronic/Dance"}, {"id": "various_exhale_va004_t3", "albumId": "various_exhale_va004", "side": "B2", "name": "LOOKING GLASS", "bpm": 150, "camelot": "12B", "duration": "5:02", "genre": "Electronic/Dance"}, {"id": "various_exhale_va004_t4", "albumId": "various_exhale_va004", "side": "B3", "name": "THE QUEEN HAS ARRIVED", "bpm": 145, "camelot": "6A", "duration": "5:50", "genre": "Electronic/Dance"}, {"id": "massano_inmysystem_t0", "albumId": "massano_inmysystem", "side": "A1", "name": "SYSTEM", "bpm": 122, "camelot": "6A", "duration": "6:07", "genre": "Progressive House/Techno"}, {"id": "massano_inmysystem_t1", "albumId": "massano_inmysystem", "side": "A2", "name": "Drown (Massano Remix)", "bpm": 122, "camelot": "10B", "duration": "7:20", "genre": "Progressive House/Techno"}, {"id": "massano_inmysystem_t2", "albumId": "massano_inmysystem", "side": "B1", "name": "Odyssey", "bpm": 122, "camelot": "1A", "duration": "6:37", "genre": "Progressive House/Techno"}, {"id": "massano_inmysystem_t3", "albumId": "massano_inmysystem", "side": "B2", "name": "The Feeling (2022 Remaster)", "bpm": 124, "camelot": "9A", "duration": "6:08", "genre": "Progressive House/Techno"}, {"id": "cdw_asura_t0", "albumId": "cdw_asura", "side": "A1", "name": "Asura", "bpm": 136, "camelot": "12A", "duration": "7:49", "genre": "Techno (Peak Time / Driving)"}, {"id": "cdw_asura_t1", "albumId": "cdw_asura", "side": "B1", "name": "Soma", "bpm": 138, "camelot": "11A", "duration": "7:30", "genre": "Techno (Peak Time / Driving)"}, {"id": "cdw_asura_t2", "albumId": "cdw_asura", "side": "B2", "name": "Stigma", "bpm": 138, "camelot": "2B", "duration": "6:39", "genre": "Techno (Peak Time / Driving)"}, {"id": "cdw_overdrive_t0", "albumId": "cdw_overdrive", "side": "A", "name": "Overdrive (Original Mix)", "bpm": 138, "camelot": "7B", "duration": "", "genre": "Hard Dance / Hardcore / Neo Rave"}, {"id": "cdw_overdrive_t1", "albumId": "cdw_overdrive", "side": "B", "name": "High Street (Original Mix)", "bpm": 138, "camelot": "5A", "duration": "", "genre": "Hard Dance / Hardcore / Neo Rave"}, {"id": "amelie_inmymind_t0", "albumId": "amelie_inmymind", "side": "A1", "name": "IN MY MIND", "bpm": 123, "camelot": "4A", "duration": "", "genre": "Hard Dance / Hardcore / Neo Rave"}, {"id": "amelie_inmymind_t1", "albumId": "amelie_inmymind", "side": "B1", "name": "FIRST LIGHT", "bpm": 138, "camelot": "8B", "duration": "", "genre": "Hard Dance / Hardcore / Neo Rave"}, {"id": "amelie_inmymind_t2", "albumId": "amelie_inmymind", "side": "B2", "name": "TRIPPIN'", "bpm": 140, "camelot": "9A", "duration": "", "genre": "Hard Dance / Hardcore / Neo Rave"}, {"id": "alignment_attack_t0", "albumId": "alignment_attack", "side": "1", "name": "Attack", "bpm": 144, "camelot": "7A", "duration": "", "genre": "Hard Dance / Hardcore / Neo Rave"}, {"id": "alignment_attack_t1", "albumId": "alignment_attack", "side": "2", "name": "Dream State", "bpm": 144, "camelot": "6A", "duration": "", "genre": "Hard Dance / Hardcore / Neo Rave"}, {"id": "alignment_attack_t2", "albumId": "alignment_attack", "side": "3", "name": "Multiverse", "bpm": 148, "camelot": "9B", "duration": "", "genre": "Hard Dance / Hardcore / Neo Rave"}, {"id": "alignment_attack_t3", "albumId": "alignment_attack", "side": "4", "name": "The Way", "bpm": 144, "camelot": "7A", "duration": "", "genre": "Hard Dance / Hardcore / Neo Rave"}, {"id": "cdw_universalconsciousness_t0", "albumId": "cdw_universalconsciousness", "side": "A1", "name": "Satori (Original Mix)", "bpm": 136, "camelot": "11B", "duration": "", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "cdw_universalconsciousness_t1", "albumId": "cdw_universalconsciousness", "side": "A2", "name": "Kali (Original Mix)", "bpm": 138, "camelot": "6B", "duration": "", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "cdw_universalconsciousness_t2", "albumId": "cdw_universalconsciousness", "side": "B1", "name": "Universal Consciousness (Original Mix)", "bpm": 137, "camelot": "11B", "duration": "", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "cdw_universalconsciousness_t3", "albumId": "cdw_universalconsciousness", "side": "B2", "name": "Ahimsa (Original Mix)", "bpm": 137, "camelot": "3B", "duration": "", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "markbroom_mutated_t0", "albumId": "markbroom_mutated", "side": "A1", "name": "Tube", "bpm": 140, "camelot": "9A", "duration": "", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "markbroom_mutated_t1", "albumId": "markbroom_mutated", "side": "A2", "name": "Hf2 (Bass Line Mix)", "bpm": 137, "camelot": "6A", "duration": "", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "markbroom_mutated_t2", "albumId": "markbroom_mutated", "side": "A3", "name": "Test 25", "bpm": 141, "camelot": "8A", "duration": "", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "markbroom_mutated_t3", "albumId": "markbroom_mutated", "side": "A4", "name": "Whisper", "bpm": 141, "camelot": "12B", "duration": "", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "markbroom_mutated_t4", "albumId": "markbroom_mutated", "side": "B1", "name": "Structure", "bpm": 141, "camelot": "6B", "duration": "", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "markbroom_mutated_t5", "albumId": "markbroom_mutated", "side": "B2", "name": "909 Workout", "bpm": 141, "camelot": "5B", "duration": "", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "markbroom_mutated_t6", "albumId": "markbroom_mutated", "side": "B3", "name": "Rush", "bpm": 137, "camelot": "10A", "duration": "", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "markbroom_mutated_t7", "albumId": "markbroom_mutated", "side": "B4", "name": "Late Night Rave Muncher (Tribal Mix)", "bpm": 104, "camelot": "12B", "duration": "", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "offshore_crome_t0", "albumId": "offshore_crome", "side": "A1", "name": "Offshot", "bpm": 133, "camelot": "6A", "duration": "", "genre": "House, Techno"}, {"id": "offshore_crome_t1", "albumId": "offshore_crome", "side": "A2", "name": "Come On In", "bpm": 121, "camelot": "5A", "duration": "", "genre": "House, Techno"}, {"id": "offshore_crome_t2", "albumId": "offshore_crome", "side": "B1", "name": "Are You", "bpm": 129, "camelot": "9A", "duration": "", "genre": "House, Techno"}, {"id": "offshore_crome_t3", "albumId": "offshore_crome", "side": "B2", "name": "Cubism", "bpm": 135, "camelot": "2A", "duration": "", "genre": "House, Techno"}, {"id": "offshore_crome_t4", "albumId": "offshore_crome", "side": "C1", "name": "Le Grand Crome", "bpm": 127, "camelot": "7B", "duration": "", "genre": "House, Techno"}, {"id": "offshore_crome_t5", "albumId": "offshore_crome", "side": "C2", "name": "Crometown", "bpm": 120, "camelot": "7A", "duration": "", "genre": "House, Techno"}, {"id": "offshore_crome_t6", "albumId": "offshore_crome", "side": "D1", "name": "Mega Bit Me", "bpm": 134, "camelot": "9A", "duration": "", "genre": "House, Techno"}, {"id": "offshore_crome_t7", "albumId": "offshore_crome", "side": "D2", "name": "Le Grand Crome (Diego's Whitewheel Mix)", "bpm": 127, "camelot": "6A", "duration": "", "genre": "House, Techno"}, {"id": "maceoplex_conjure_t0", "albumId": "maceoplex_conjure", "side": "A", "name": "Conjure Dreams", "bpm": 124, "camelot": "7A", "duration": "", "genre": "Techno (Peak Time / Driving)"}, {"id": "maceoplex_conjure_t1", "albumId": "maceoplex_conjure", "side": "B", "name": "Conjure Floyd", "bpm": 125, "camelot": "5B", "duration": "", "genre": "Techno (Peak Time / Driving)"}, {"id": "tonyverdi_newsummer_t0", "albumId": "tonyverdi_newsummer", "side": "A", "name": "New Summer", "bpm": 132, "camelot": "", "duration": "", "genre": "Techno"}, {"id": "tonyverdi_newsummer_t1", "albumId": "tonyverdi_newsummer", "side": "B", "name": "Next Summer", "bpm": 132, "camelot": "", "duration": "", "genre": "Techno"}, {"id": "various_sardinian_t0", "albumId": "various_sardinian", "side": "A", "name": "Techno Inside Me", "bpm": 128, "camelot": "5A", "duration": "", "genre": "Techno"}, {"id": "various_sardinian_t1", "albumId": "various_sardinian", "side": "B1", "name": "Techno is brain", "bpm": 128, "camelot": "9B", "duration": "", "genre": "Techno"}, {"id": "various_sardinian_t2", "albumId": "various_sardinian", "side": "B2", "name": "Moralle della favola", "bpm": 128, "camelot": "5A", "duration": "", "genre": "Techno"}, {"id": "kaiak_punkt_t0", "albumId": "kaiak_punkt", "side": "A", "name": "Punkt", "bpm": 126, "camelot": "12B", "duration": "", "genre": "Techno (Peak Time / Driving)"}, {"id": "kaiak_punkt_t1", "albumId": "kaiak_punkt", "side": "B", "name": "Fliege", "bpm": 126, "camelot": "12B", "duration": "", "genre": "Techno (Peak Time / Driving)"}, {"id": "victor_analoglife_t0", "albumId": "victor_analoglife", "side": "A", "name": "Analog Life", "bpm": 95, "camelot": "2A", "duration": "", "genre": "Techno, Electro"}, {"id": "victor_analoglife_t1", "albumId": "victor_analoglife", "side": "B", "name": "Ain't Playin'", "bpm": 132, "camelot": "5A", "duration": "", "genre": "Techno, Electro"}, {"id": "robertmanos_before_t0", "albumId": "robertmanos_before", "side": "A", "name": "Before It's All Gone (Adam Beyer Remix)", "bpm": 130, "camelot": "12A", "duration": "", "genre": "Techno (Peak Time / Driving)"}, {"id": "robertmanos_before_t1", "albumId": "robertmanos_before", "side": "B", "name": "Before It's All Gone (ADJD Original Mix)", "bpm": 124, "camelot": "12B", "duration": "", "genre": "Techno (Peak Time / Driving)"}, {"id": "monomachine_traveller_t0", "albumId": "monomachine_traveller", "side": "A1", "name": "Knob Knob Knob", "bpm": 127, "camelot": "8A", "duration": "", "genre": "House"}, {"id": "monomachine_traveller_t1", "albumId": "monomachine_traveller", "side": "A2", "name": "Flor de Loto", "bpm": 127, "camelot": "11A", "duration": "", "genre": "House"}, {"id": "monomachine_traveller_t2", "albumId": "monomachine_traveller", "side": "B1", "name": "Traveller", "bpm": 128, "camelot": "7B", "duration": "", "genre": "House"}, {"id": "monomachine_traveller_t3", "albumId": "monomachine_traveller", "side": "B2", "name": "Cierzo en el Mapocho", "bpm": 127, "camelot": "", "duration": "", "genre": "House"}, {"id": "stephane_revolution_t0", "albumId": "stephane_revolution", "side": "Logo", "name": "Revolution (Mike Monday Night Remix)", "bpm": 128, "camelot": "", "duration": "", "genre": "House"}, {"id": "stephane_revolution_t1", "albumId": "stephane_revolution", "side": "Info 1", "name": "Revolution (Alex Neri Remix)", "bpm": 127, "camelot": "7A", "duration": "", "genre": "House"}, {"id": "stephane_revolution_t2", "albumId": "stephane_revolution", "side": "Info 2", "name": "Revolution (Original Mix)", "bpm": 137, "camelot": "7A", "duration": "", "genre": "House"}, {"id": "huggotron_superkiller_t0", "albumId": "huggotron_superkiller", "side": "A", "name": "Superkiller", "bpm": 128, "camelot": "9B", "duration": "", "genre": "Techno, Electro"}, {"id": "huggotron_superkiller_t1", "albumId": "huggotron_superkiller", "side": "B1", "name": "Supertron", "bpm": 128, "camelot": "3A", "duration": "", "genre": "Techno, Electro"}, {"id": "huggotron_superkiller_t2", "albumId": "huggotron_superkiller", "side": "B2", "name": "Superboy", "bpm": 127, "camelot": "7B", "duration": "", "genre": "Techno, Electro"}, {"id": "gennaro_begformore_t0", "albumId": "gennaro_begformore", "side": "A", "name": "Begformore (Remix)", "bpm": 134, "camelot": "", "duration": "", "genre": "Techno"}, {"id": "gennaro_begformore_t1", "albumId": "gennaro_begformore", "side": "B1", "name": "Beg 4 More", "bpm": 126, "camelot": "", "duration": "", "genre": "Techno"}, {"id": "gennaro_begformore_t2", "albumId": "gennaro_begformore", "side": "B2", "name": "Feel It", "bpm": 135, "camelot": "", "duration": "", "genre": "Techno"}, {"id": "youngsters_confidential_t0", "albumId": "youngsters_confidential", "side": "A", "name": "Introduction", "bpm": 135, "camelot": "5A", "duration": "", "genre": "Techno (Peak Time / Driving)"}, {"id": "youngsters_confidential_t1", "albumId": "youngsters_confidential", "side": "B", "name": "These In My Arms", "bpm": 135, "camelot": "9A", "duration": "", "genre": "Techno (Peak Time / Driving)"}, {"id": "funkdvoid_diabla_t0", "albumId": "funkdvoid_diabla", "side": "1", "name": "Diabla", "bpm": 139, "camelot": "", "duration": "", "genre": "Trance, Tech House, Acid"}, {"id": "funkdvoid_diabla_t1", "albumId": "funkdvoid_diabla", "side": "2", "name": "Sticker", "bpm": 130, "camelot": "", "duration": "", "genre": "Trance, Tech House, Acid"}, {"id": "orinoko_mamakonda_t0", "albumId": "orinoko_mamakonda", "side": "A", "name": "Mama Konda (Hardfloor Remix)", "bpm": 99, "camelot": "9A", "duration": "", "genre": "Trance, Tech House, Acid"}, {"id": "orinoko_mamakonda_t1", "albumId": "orinoko_mamakonda", "side": "B1", "name": "Mama Konda (Terry Lee Brown Jr Remix)", "bpm": 66, "camelot": "9A", "duration": "", "genre": "Trance, Tech House, Acid"}, {"id": "orinoko_mamakonda_t2", "albumId": "orinoko_mamakonda", "side": "B2", "name": "Mama Konda (Hardfloor Dub)", "bpm": 132, "camelot": "6A", "duration": "", "genre": "Trance, Tech House, Acid"}, {"id": "aldo_fantasy_t0", "albumId": "aldo_fantasy", "side": "A", "name": "Fantasy (Fantasy Main Mix)", "bpm": 136, "camelot": "", "duration": "8:02", "genre": "House"}, {"id": "aldo_fantasy_t1", "albumId": "aldo_fantasy", "side": "B", "name": "Fantasy (System Dub)", "bpm": 136, "camelot": "", "duration": "7:17", "genre": "House"}, {"id": "dorian_heaven_t0", "albumId": "dorian_heaven", "side": "A", "name": "Ain't No (Original)", "bpm": 126, "camelot": "C/Am", "duration": "", "genre": "House"}, {"id": "dorian_heaven_t1", "albumId": "dorian_heaven", "side": "B", "name": "Ain't No (Gene Farris 'High Enough' Remix)", "bpm": 126, "camelot": "A#/Gm", "duration": "", "genre": "House"}, {"id": "various_components2_t0", "albumId": "various_components2", "side": "A1", "name": "Number (Takaaki Itoh)", "bpm": 134, "camelot": "", "duration": "", "genre": "Techno"}, {"id": "various_components2_t1", "albumId": "various_components2", "side": "A2", "name": "Spirits (Hiroaki Iizuka)", "bpm": 134, "camelot": "", "duration": "", "genre": "Techno"}, {"id": "various_components2_t2", "albumId": "various_components2", "side": "B1", "name": "The Reacher (Damon Vallero)", "bpm": 139, "camelot": "", "duration": "", "genre": "Techno"}, {"id": "various_components2_t3", "albumId": "various_components2", "side": "B2", "name": "Siccus (Fishguard)", "bpm": 106, "camelot": "", "duration": "", "genre": "Techno"}, {"id": "dwachman_nowords_t0", "albumId": "dwachman_nowords", "side": "A", "name": "No Words (Original Mix)", "bpm": 129, "camelot": "7B", "duration": "", "genre": "Techno (Peak Time/Driving)"}, {"id": "dwachman_nowords_t1", "albumId": "dwachman_nowords", "side": "B", "name": "No Words (R-Model Rmx)", "bpm": 140, "camelot": "10B", "duration": "", "genre": "Techno (Peak Time/Driving)"}, {"id": "humate_chooselife_t0", "albumId": "humate_chooselife", "side": "A", "name": "Choose Life (Trancesetters Remix)", "bpm": 117, "camelot": "8A", "duration": "8:57", "genre": "Trance (Main Floor) / Tech Trance"}, {"id": "humate_chooselife_t1", "albumId": "humate_chooselife", "side": "B", "name": "Choose Life (Gee-Shock Remix)", "bpm": 135, "camelot": "9B", "duration": "5:21", "genre": "Trance (Main Floor) / Tech Trance"}, {"id": "chrismoss_phantacy_t0", "albumId": "chrismoss_phantacy", "side": "A1", "name": "Phantacy", "bpm": 130, "camelot": "5B", "duration": "6:07", "genre": "Techno (Peak Time / Driving)"}, {"id": "chrismoss_phantacy_t1", "albumId": "chrismoss_phantacy", "side": "A2", "name": "Let Me Feel It", "bpm": 136, "camelot": "8B", "duration": "7:15", "genre": "Techno (Peak Time / Driving)"}, {"id": "chrismoss_phantacy_t2", "albumId": "chrismoss_phantacy", "side": "B1", "name": "The Grin", "bpm": 66, "camelot": "9B", "duration": "4:37", "genre": "Techno (Peak Time / Driving)"}, {"id": "chrismoss_phantacy_t3", "albumId": "chrismoss_phantacy", "side": "B2", "name": "Acid Tronic", "bpm": 140, "camelot": "2A", "duration": "8:21", "genre": "Techno (Peak Time / Driving)"}, {"id": "boss_notime_t0", "albumId": "boss_notime", "side": "A1", "name": "No Time To Criticize (J.A.M. Mix)", "bpm": 140, "camelot": "", "duration": "5:35", "genre": "Italodance"}, {"id": "boss_notime_t1", "albumId": "boss_notime", "side": "B1", "name": "No Time To Criticize (No Time Mix)", "bpm": 146, "camelot": "", "duration": "6:33", "genre": "Italodance"}, {"id": "boss_notime_t2", "albumId": "boss_notime", "side": "B2", "name": "No Time To Criticize (Hard Passion Mix)", "bpm": 160, "camelot": "", "duration": "4:30", "genre": "Italodance"}, {"id": "heiss_va001_t0", "albumId": "heiss_va001", "side": "A1", "name": "No Summer Hit 2024 (Frederic.)", "bpm": 145, "camelot": "6B", "duration": "4:33", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "heiss_va001_t1", "albumId": "heiss_va001", "side": "A2", "name": "Do You Want Me? (DJ Hyperdrive)", "bpm": 76, "camelot": "5A", "duration": "6:32", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "heiss_va001_t2", "albumId": "heiss_va001", "side": "A3", "name": "Slumber Party (Tigerhead)", "bpm": 145, "camelot": "5B", "duration": "5:54", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "heiss_va001_t3", "albumId": "heiss_va001", "side": "A4", "name": "Bluff Commander (Faerber)", "bpm": 145, "camelot": "11B", "duration": "4:47", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "heiss_va001_t4", "albumId": "heiss_va001", "side": "B1", "name": "Memories Of The Sun (Luca Eck x Nur Jaber)", "bpm": 140, "camelot": "7A", "duration": "4:08", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "heiss_va001_t5", "albumId": "heiss_va001", "side": "B2", "name": "Will You Be My Bass (Vel)", "bpm": 153, "camelot": "4A", "duration": "4:17", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "heiss_va001_t6", "albumId": "heiss_va001", "side": "B3", "name": "Age Of Innocence (Disguised)", "bpm": 144, "camelot": "11B", "duration": "6:07", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "heiss_va001_t7", "albumId": "heiss_va001", "side": "B4", "name": "Semers Sirenen (Mara Menace)", "bpm": 72, "camelot": "11A", "duration": "6:18", "genre": "Techno (Raw / Deep / Hypnotic)"}, {"id": "tomhades_token_t0", "albumId": "tomhades_token", "side": "A1", "name": "TOKEN", "bpm": 140, "camelot": "", "duration": "5:52", "genre": "Techno"}, {"id": "tomhades_token_t1", "albumId": "tomhades_token", "side": "A2", "name": "ASSASIN", "bpm": 140, "camelot": "", "duration": "5:45", "genre": "Techno"}, {"id": "tomhades_token_t2", "albumId": "tomhades_token", "side": "B1", "name": "PLANETS", "bpm": 140, "camelot": "", "duration": "6:19", "genre": "Techno"}, {"id": "tomhades_token_t3", "albumId": "tomhades_token", "side": "B2", "name": "URANIUM", "bpm": 140, "camelot": "", "duration": "5:59", "genre": "Techno"}, {"id": "citemuaj_technostalgia_t0", "albumId": "citemuaj_technostalgia", "side": "A1", "name": "Untitled", "bpm": null, "camelot": "", "duration": "7:26", "genre": "Techno"}, {"id": "citemuaj_technostalgia_t1", "albumId": "citemuaj_technostalgia", "side": "B1", "name": "Untitled", "bpm": null, "camelot": "", "duration": "6:24", "genre": "Techno"}, {"id": "nagano_asama_t0", "albumId": "nagano_asama", "side": "A", "name": "ASAMA (EAST)", "bpm": 127, "camelot": "4A", "duration": "8:53", "genre": "Techno"}, {"id": "nagano_asama_t1", "albumId": "nagano_asama", "side": "B", "name": "ASAMA (WEST)", "bpm": 127, "camelot": "3A", "duration": "6:41", "genre": "Techno"}, {"id": "various_comander_t0", "albumId": "various_comander", "side": "A1", "name": "Comander (Sergio Castilla)", "bpm": 130, "camelot": "", "duration": "", "genre": "Progressive House, Tech House, Tribal House"}, {"id": "various_comander_t1", "albumId": "various_comander", "side": "A2", "name": "Gizmo (Pedro Almeida)", "bpm": 120, "camelot": "", "duration": "", "genre": "Progressive House, Tech House, Tribal House"}, {"id": "various_comander_t2", "albumId": "various_comander", "side": "B1", "name": "Fiel A Ti (Dan Axel)", "bpm": 122, "camelot": "", "duration": "", "genre": "Progressive House, Tech House, Tribal House"}, {"id": "various_comander_t3", "albumId": "various_comander", "side": "B2", "name": "Illogical (DJ Stay)", "bpm": 122, "camelot": "", "duration": "", "genre": "Progressive House, Tech House, Tribal House"}, {"id": "djvibe_lisbon_t0", "albumId": "djvibe_lisbon", "side": "A", "name": "Jivin (DJ Harri)", "bpm": 126, "camelot": "", "duration": "", "genre": "Progressive House, Tech House, Tribal House"}, {"id": "djvibe_lisbon_t1", "albumId": "djvibe_lisbon", "side": "B", "name": "While You Were Sleeping (Pop Out & Play)", "bpm": 130, "camelot": "", "duration": "", "genre": "Progressive House, Tech House, Tribal House"}, {"id": "djvibe_lisbon_t2", "albumId": "djvibe_lisbon", "side": "C", "name": "Miss Thing - Mini Tek Mix (James Benitez)", "bpm": 127, "camelot": "", "duration": "", "genre": "Progressive House, Tech House, Tribal House"}, {"id": "djvibe_lisbon_t3", "albumId": "djvibe_lisbon", "side": "D", "name": "Oblivia Newton Bomb (Andy Page & Babs)", "bpm": 132, "camelot": "", "duration": "", "genre": "Progressive House, Tech House, Tribal House"}, {"id": "farfa_tartana_t0", "albumId": "farfa_tartana", "side": "A1", "name": "Tartana", "bpm": 130, "camelot": "8A", "duration": "7:33", "genre": "Techno"}, {"id": "farfa_tartana_t1", "albumId": "farfa_tartana", "side": "B1", "name": "The Kings Of Dirty Gold", "bpm": 130, "camelot": "5A", "duration": "8:01", "genre": "Techno"}, {"id": "amelie_youandme_t0", "albumId": "amelie_youandme", "side": "A1", "name": "You and Me", "bpm": 142, "camelot": "10B", "duration": "5:02", "genre": "Techno / Trance"}, {"id": "amelie_youandme_t1", "albumId": "amelie_youandme", "side": "B1", "name": "Feel It", "bpm": 144, "camelot": "5A", "duration": "6:05", "genre": "Techno / Trance"}, {"id": "amelie_youandme_t2", "albumId": "amelie_youandme", "side": "B2", "name": "Radiance", "bpm": 145, "camelot": "4B", "duration": "5:38", "genre": "Techno / Trance"}, {"id": "argy_newworld_t0", "albumId": "argy_newworld", "side": "A1", "name": "Faust (Argy, Son Of Son)", "bpm": 124, "camelot": "2B", "duration": "", "genre": "Techno / Trance"}, {"id": "argy_newworld_t1", "albumId": "argy_newworld", "side": "A2", "name": "No One's Coming (Argy, Weekend Heroes)", "bpm": 124, "camelot": "8A", "duration": "", "genre": "Techno / Trance"}, {"id": "argy_newworld_t2", "albumId": "argy_newworld", "side": "A3", "name": "Aria (Argy, Omnya)", "bpm": 122, "camelot": "8B", "duration": "", "genre": "Techno / Trance"}, {"id": "argy_newworld_t3", "albumId": "argy_newworld", "side": "A4", "name": "All Day Long (Argy)", "bpm": 123, "camelot": "7B", "duration": "", "genre": "Techno / Trance"}, {"id": "argy_newworld_t4", "albumId": "argy_newworld", "side": "B1", "name": "Collision (Argy)", "bpm": 125, "camelot": "9A", "duration": "", "genre": "Techno / Trance"}, {"id": "argy_newworld_t5", "albumId": "argy_newworld", "side": "B2", "name": "Dreamstates (Argy)", "bpm": 126, "camelot": "4A", "duration": "", "genre": "Techno / Trance"}, {"id": "argy_newworld_t6", "albumId": "argy_newworld", "side": "B3", "name": "Higher Power (Anyma, Argy, MAGNUS)", "bpm": 95, "camelot": "1A", "duration": "", "genre": "Techno / Trance"}, {"id": "argy_newworld_t7", "albumId": "argy_newworld", "side": "B4", "name": "GURU (Argy)", "bpm": 124, "camelot": "2B", "duration": "", "genre": "Techno / Trance"}, {"id": "argy_newworld_t8", "albumId": "argy_newworld", "side": "C1", "name": "Pantheon (Argy, Goom Gum)", "bpm": 120, "camelot": "10B", "duration": "", "genre": "Techno / Trance"}, {"id": "argy_newworld_t9", "albumId": "argy_newworld", "side": "C2", "name": "Wilderness (Argy)", "bpm": 124, "camelot": "5B", "duration": "", "genre": "Techno / Trance"}, {"id": "argy_newworld_t10", "albumId": "argy_newworld", "side": "C3", "name": "Talk To Me (Argy, Weekend Heroes)", "bpm": 124, "camelot": "12B", "duration": "", "genre": "Techno / Trance"}, {"id": "argy_newworld_t11", "albumId": "argy_newworld", "side": "D1", "name": "Mental Powers (Argy)", "bpm": 124, "camelot": "9B", "duration": "", "genre": "Techno / Trance"}, {"id": "argy_newworld_t12", "albumId": "argy_newworld", "side": "D2", "name": "Tataki (Argy)", "bpm": 122, "camelot": "10B", "duration": "", "genre": "Techno / Trance"}, {"id": "argy_newworld_t13", "albumId": "argy_newworld", "side": "D3", "name": "Tibet (ARTBAT, Argy, Zafrir)", "bpm": 124, "camelot": "12B", "duration": "", "genre": "Techno / Trance"}, {"id": "album_1780162897678_t0", "albumId": "album_1780162897678", "side": "A1", "name": "Gaetano Parisio - Deadline", "bpm": 140, "camelot": "5A", "duration": "4:54"}, {"id": "album_1780162897678_t1", "albumId": "album_1780162897678", "side": "A2", "name": "CRAVO - Drive Back", "bpm": 144, "camelot": "10A", "duration": "4:42"}, {"id": "album_1780162897678_t2", "albumId": "album_1780162897678", "side": "A3", "name": "Dold - Feng Shui", "bpm": 144, "camelot": "4A", "duration": "4:30"}, {"id": "album_1780162897678_t3", "albumId": "album_1780162897678", "side": "B1", "name": "Endlec - Select Source", "bpm": 141, "camelot": "2B", "duration": "4:49"}, {"id": "album_1780162897678_t4", "albumId": "album_1780162897678", "side": "B2", "name": "Sera J - Triangles", "bpm": 145, "camelot": "3A", "duration": "4:51"}, {"id": "album_1780162897678_t5", "albumId": "album_1780162897678", "side": "B3", "name": "The Advent - Flux", "bpm": 141, "camelot": "5B", "duration": "4:59"}, {"id": "album_1780162897678_t6", "albumId": "album_1780162897678", "side": "C1", "name": "Newa - Your Love", "bpm": 141, "camelot": "7A", "duration": "5:20"}, {"id": "album_1780162897678_t7", "albumId": "album_1780162897678", "side": "C2", "name": "Julieta Kopp - Empty Roads", "bpm": 144, "camelot": "3B", "duration": "4:52"}, {"id": "album_1780162897678_t8", "albumId": "album_1780162897678", "side": "C3", "name": "Mike Konstantinidis - Secret Scent", "bpm": 145, "camelot": "9B", "duration": "4:51"}, {"id": "album_1780162897678_t9", "albumId": "album_1780162897678", "side": "D1", "name": "Glaskin - Talon", "bpm": 145, "camelot": "1A", "duration": "4:26"}, {"id": "album_1780162897678_t10", "albumId": "album_1780162897678", "side": "D2", "name": "Dynamic Forces - Untitled Two", "bpm": 141, "camelot": "5A", "duration": "4:18"}, {"id": "album_1780162897678_t11", "albumId": "album_1780162897678", "side": "D3", "name": "ANNĒ - Daughter Of The Wind", "bpm": 145, "camelot": "12A", "duration": "4:47"}, {"id": "album_1780168526344_t0", "albumId": "album_1780168526344", "side": "A1", "name": "KONTAIN - GUNSHOTS", "bpm": null, "camelot": "8A", "duration": "5:43"}, {"id": "album_1780168526344_t1", "albumId": "album_1780168526344", "side": "A2", "name": "VALERIE ACE - NO LIMITS", "bpm": null, "camelot": "8A", "duration": "5:47"}, {"id": "album_1780168526344_t2", "albumId": "album_1780168526344", "side": "B1", "name": "MARCUS L - THE DRIFTER", "bpm": null, "camelot": "8A", "duration": "6:03"}, {"id": "album_1780168526344_t3", "albumId": "album_1780168526344", "side": "B2", "name": "RIKO - ACT UP 12", "bpm": null, "camelot": "8A", "duration": "4:43"}, {"id": "album_1780168812480_t0", "albumId": "album_1780168812480", "side": "A1", "name": "Mouse on Keys", "bpm": 145, "camelot": "11A", "duration": "5:24"}, {"id": "album_1780168812480_t1", "albumId": "album_1780168812480", "side": "A2", "name": "Fragments", "bpm": 142, "camelot": "5A", "duration": "4:52"}, {"id": "album_1780168812480_t2", "albumId": "album_1780168812480", "side": "B1", "name": "Classique", "bpm": 144, "camelot": "8A", "duration": "4:51"}, {"id": "album_1780168812480_t3", "albumId": "album_1780168812480", "side": "B2", "name": "The Labyrinth", "bpm": 145, "camelot": "7B", "duration": "4:31"}, {"id": "album_1780168812480_t4", "albumId": "album_1780168812480", "side": "B3", "name": "A Rainy Day In Bogotá", "bpm": 146, "camelot": "2A", "duration": "5:35"}, {"id": "album_1780173398004_t0", "albumId": "album_1780173398004", "side": "A1", "name": "Sera J - Ransomware", "bpm": 145, "camelot": "12B", "duration": "4:31"}, {"id": "album_1780173398004_t1", "albumId": "album_1780173398004", "side": "A2", "name": "Sera J - Phosphate", "bpm": 146, "camelot": "10B", "duration": "4:26"}, {"id": "album_1780173398004_t2", "albumId": "album_1780173398004", "side": "A3", "name": "Sera J - Anthrax", "bpm": 145, "camelot": "8B", "duration": "4:59"}, {"id": "album_1780173398004_t3", "albumId": "album_1780173398004", "side": "B1", "name": "ANNĒ - Dementia", "bpm": 145, "camelot": "8A", "duration": "4:57"}, {"id": "album_1780173398004_t4", "albumId": "album_1780173398004", "side": "B2", "name": "ANNĒ - A Taste Of A Real Woman", "bpm": 140, "camelot": "9B", "duration": "4:59"}, {"id": "album_1780173398004_t5", "albumId": "album_1780173398004", "side": "B3", "name": "ANNĒ - Heart Rate", "bpm": 145, "camelot": "5A", "duration": "4:56"}, {"id": "album_1780173677004_t0", "albumId": "album_1780173677004", "side": "A1", "name": "Sera J - Your Soul Is Art", "bpm": 145, "camelot": "5A", "duration": "4:26"}, {"id": "album_1780173677004_t1", "albumId": "album_1780173677004", "side": "A2", "name": "Sera J - Illusions", "bpm": 145, "camelot": "8B", "duration": "4:53"}, {"id": "album_1780173677004_t2", "albumId": "album_1780173677004", "side": "A3", "name": "Sera J - Glacial Pace", "bpm": 145, "camelot": "9B", "duration": "4:58"}, {"id": "album_1780173677004_t3", "albumId": "album_1780173677004", "side": "B1", "name": "ANNĒ - Floating Waves", "bpm": 146, "camelot": "4A", "duration": "5:18"}, {"id": "album_1780173677004_t4", "albumId": "album_1780173677004", "side": "B2", "name": "ANNĒ - Planetary Dust", "bpm": 145, "camelot": "6B", "duration": "4:51"}, {"id": "album_1780173677004_t5", "albumId": "album_1780173677004", "side": "B3", "name": "ANNĒ - Sweet Seventeen", "bpm": 145, "camelot": "5A", "duration": "4:56"}, {"id": "album_1780174119950_t0", "albumId": "album_1780174119950", "side": "A1", "name": "ANNĒ - Heal My Soul", "bpm": 145, "camelot": "3A", "duration": "5:00"}, {"id": "album_1780174119950_t1", "albumId": "album_1780174119950", "side": "A2", "name": "ANNĒ - Turn Back Time", "bpm": 142, "camelot": "11B", "duration": "5:00"}, {"id": "album_1780174119950_t2", "albumId": "album_1780174119950", "side": "A3", "name": "ANNĒ - Zephyrus", "bpm": 121, "camelot": "3A", "duration": "4:24"}, {"id": "album_1780174119950_t3", "albumId": "album_1780174119950", "side": "B1", "name": "Sera J - Blue Dancers", "bpm": 145, "camelot": "5A", "duration": "4:30"}, {"id": "album_1780174119950_t4", "albumId": "album_1780174119950", "side": "B2", "name": "Sera J - Common People", "bpm": 145, "camelot": "7B", "duration": "4:29"}, {"id": "album_1780174119950_t5", "albumId": "album_1780174119950", "side": "B3", "name": "Sera J - Delusion", "bpm": 145, "camelot": "7A", "duration": "4:54"}, {"id": "album_1780176521081_t0", "albumId": "album_1780176521081", "side": "A1", "name": "Divergence", "bpm": 145, "camelot": "10B", "duration": "4:58"}, {"id": "album_1780176521081_t1", "albumId": "album_1780176521081", "side": "A2", "name": "Portal", "bpm": 144, "camelot": "6A", "duration": "5:00"}, {"id": "album_1780176521081_t2", "albumId": "album_1780176521081", "side": "B1", "name": "Neural", "bpm": 145, "camelot": "4A", "duration": "4:52"}, {"id": "album_1780176521081_t3", "albumId": "album_1780176521081", "side": "B2", "name": "Riot", "bpm": 145, "camelot": "1B", "duration": "5:05"}, {"id": "album_1780176521081_t4", "albumId": "album_1780176521081", "side": "B3", "name": "Technician", "bpm": 143, "camelot": "7A", "duration": "4:56"}, {"id": "album_1780429137309_t0", "albumId": "album_1780429137309", "side": "A1", "name": "Levzon - Intense", "bpm": 144, "camelot": "9B", "duration": "5:20"}, {"id": "album_1780429137309_t1", "albumId": "album_1780429137309", "side": "A2", "name": "Roll Dann - That Will Never Happen", "bpm": 143, "camelot": "11B", "duration": "4:58"}, {"id": "album_1780429137309_t2", "albumId": "album_1780429137309", "side": "A3", "name": "Hemka - Fragrance", "bpm": 141, "camelot": "3B", "duration": "5:01"}, {"id": "album_1780429137309_t3", "albumId": "album_1780429137309", "side": "B1", "name": "Chlär - Inside Us", "bpm": 143, "camelot": "2A", "duration": "4:29"}, {"id": "album_1780429137309_t4", "albumId": "album_1780429137309", "side": "B2", "name": "Alarico - Push To Select", "bpm": 141, "camelot": "9A", "duration": "4:59"}, {"id": "album_1780429137309_t5", "albumId": "album_1780429137309", "side": "B3", "name": "Glaskin - Cutta", "bpm": 145, "camelot": "10B", "duration": "5:00"}, {"id": "album_1780429137309_t6", "albumId": "album_1780429137309", "side": "C1", "name": "SLV - Liminal Space", "bpm": 142, "camelot": "8A", "duration": "5:12"}, {"id": "album_1780429137309_t7", "albumId": "album_1780429137309", "side": "C2", "name": "Lars Huismann - Conductor", "bpm": 146, "camelot": "3A", "duration": "5:02"}, {"id": "album_1780429137309_t8", "albumId": "album_1780429137309", "side": "C3", "name": "Selective Response - Reality Unfolds", "bpm": 144, "camelot": "12B", "duration": "5:06"}, {"id": "album_1780429137309_t9", "albumId": "album_1780429137309", "side": "D1", "name": "Dax J - Celestial Dub", "bpm": 143, "camelot": "8B", "duration": "5:26"}, {"id": "album_1780429137309_t10", "albumId": "album_1780429137309", "side": "D2", "name": "Colin Benders - Siren", "bpm": 150, "camelot": "8A", "duration": "4:50"}, {"id": "album_1780429137309_t11", "albumId": "album_1780429137309", "side": "D3", "name": "Alpharisc - Spiral Down", "bpm": 91, "camelot": "4B", "duration": "5:05"}, {"id": "album_1780429137309_t12", "albumId": "album_1780429137309", "side": "E1", "name": "Seelow - Instant Welfare", "bpm": 140, "camelot": "8B", "duration": "4:57"}, {"id": "album_1780429137309_t13", "albumId": "album_1780429137309", "side": "E2", "name": "LDS - Maxidub", "bpm": 155, "camelot": "12B", "duration": "5:06"}, {"id": "album_1780429137309_t14", "albumId": "album_1780429137309", "side": "E3", "name": "Blawan - Don't You Dare Squawk At Me", "bpm": 160, "camelot": "5B", "duration": "5:00"}, {"id": "album_1780429137309_t15", "albumId": "album_1780429137309", "side": "F1", "name": "Regent - Cyberian", "bpm": 144, "camelot": "6A", "duration": "4:56"}, {"id": "album_1780429137309_t16", "albumId": "album_1780429137309", "side": "F2", "name": "ANNĒ - Outrun", "bpm": 142, "camelot": "4B", "duration": "4:58"}, {"id": "album_1780429137309_t17", "albumId": "album_1780429137309", "side": "F3", "name": "SERA J - Machinery", "bpm": 145, "camelot": "6B", "duration": "4:52"}, {"id": "album_1780429137309_t18", "albumId": "album_1780429137309", "side": "G1", "name": "Chontane - Pyrax", "bpm": 145, "camelot": "8A", "duration": "4:25"}, {"id": "album_1780429137309_t19", "albumId": "album_1780429137309", "side": "G2", "name": "The Advent - Randomized", "bpm": 145, "camelot": "11A", "duration": "3:39"}, {"id": "album_1780429137309_t20", "albumId": "album_1780429137309", "side": "G3", "name": "Stigmata - Mortal Vados", "bpm": 146, "camelot": "9A", "duration": "4:39"}, {"id": "album_1780429137309_t21", "albumId": "album_1780429137309", "side": "H1", "name": "Gary Beck - Fold", "bpm": 140, "camelot": "3A", "duration": "5:02"}, {"id": "album_1780429137309_t22", "albumId": "album_1780429137309", "side": "H2", "name": "Non Cyclic - Nothing Left", "bpm": 145, "camelot": "1A", "duration": "4:52"}, {"id": "album_1780429137309_t23", "albumId": "album_1780429137309", "side": "H3", "name": "Measure Divide - Lemm", "bpm": 141, "camelot": "5A", "duration": "5:05"}, {"id": "album_1780429137309_t24", "albumId": "album_1780429137309", "side": "I1", "name": "William Arist - Form", "bpm": 139, "camelot": "1B", "duration": "4:55"}, {"id": "album_1780429137309_t25", "albumId": "album_1780429137309", "side": "I2", "name": "Raffaele Attanasio - Pointbreak", "bpm": 144, "camelot": "7A", "duration": "5:33"}, {"id": "album_1780429137309_t26", "albumId": "album_1780429137309", "side": "I3", "name": "Sonic Propaganda - White Paper", "bpm": 143, "camelot": "8A", "duration": "5:15"}, {"id": "album_1780429137309_t27", "albumId": "album_1780429137309", "side": "J1", "name": "Invexis - Artefakt", "bpm": 143, "camelot": "7B", "duration": "5:37"}, {"id": "album_1780429137309_t28", "albumId": "album_1780429137309", "side": "J2", "name": "Jancen - Voluptuous", "bpm": 71, "camelot": "10A", "duration": "5:27"}, {"id": "album_1780429137309_t29", "albumId": "album_1780429137309", "side": "J3", "name": "Z.I.P.P.O - Broken Game", "bpm": 67, "camelot": "9A", "duration": "5:35"}, {"id": "album_1780433111885_t0", "albumId": "album_1780433111885", "side": "A1", "name": "Vil & Cravo - Funk Doido", "bpm": 142, "camelot": "10B", "duration": "5:11"}, {"id": "album_1780433111885_t1", "albumId": "album_1780433111885", "side": "A2", "name": "Lars Huismann - New Way", "bpm": 144, "camelot": "6A", "duration": "5:04"}, {"id": "album_1780433111885_t2", "albumId": "album_1780433111885", "side": "A3", "name": "Mark Broom - Ole Ole", "bpm": 141, "camelot": "1A", "duration": "4:36"}, {"id": "album_1780433111885_t3", "albumId": "album_1780433111885", "side": "B1", "name": "Stef Mendesidis - Space Shark", "bpm": 145, "camelot": "8B", "duration": "5:35"}, {"id": "album_1780433111885_t4", "albumId": "album_1780433111885", "side": "B2", "name": "Alpharisc - Flow", "bpm": 145, "camelot": "1A", "duration": "3:35"}, {"id": "album_1780433111885_t5", "albumId": "album_1780433111885", "side": "B3", "name": "Fireground - Coastline", "bpm": 139, "camelot": "8A", "duration": "4:47"}, {"id": "album_1780433111885_t6", "albumId": "album_1780433111885", "side": "C1", "name": "Steve Redhead - Faliekant", "bpm": 142, "camelot": "8A", "duration": "5:01"}, {"id": "album_1780433111885_t7", "albumId": "album_1780433111885", "side": "C2", "name": "Beau Didier - Like That", "bpm": 142, "camelot": "10B", "duration": "4:59"}, {"id": "album_1780433111885_t8", "albumId": "album_1780433111885", "side": "C3", "name": "Isaiah - Fuck Your Style", "bpm": 144, "camelot": "12A", "duration": "4:31"}, {"id": "album_1780433111885_t9", "albumId": "album_1780433111885", "side": "D1", "name": "Chlär - Beat The Clock", "bpm": 108, "camelot": "4A", "duration": "5:51"}, {"id": "album_1780433111885_t10", "albumId": "album_1780433111885", "side": "D2", "name": "ANNĒ - Blind", "bpm": 143, "camelot": "6A", "duration": "5:04"}, {"id": "album_1780433111885_t11", "albumId": "album_1780433111885", "side": "D3", "name": "Regent - Gradient", "bpm": 144, "camelot": "1A", "duration": "5:12"}, {"id": "album_1780433111885_t12", "albumId": "album_1780433111885", "side": "E1", "name": "Stojche - Philadelphia", "bpm": 143, "camelot": "1A", "duration": "5:39"}, {"id": "album_1780433111885_t13", "albumId": "album_1780433111885", "side": "E2", "name": "SHDW & Obscure Shape - Lost In Translation", "bpm": 139, "camelot": "9A", "duration": "4:33"}, {"id": "album_1780433111885_t14", "albumId": "album_1780433111885", "side": "E3", "name": "Alarico - Keep Steppin", "bpm": 144, "camelot": "4A", "duration": "4:42"}, {"id": "album_1780433111885_t15", "albumId": "album_1780433111885", "side": "F1", "name": "Raffaele Attanasio - Astray Red", "bpm": 140, "camelot": "8A", "duration": "5:17"}, {"id": "album_1780433111885_t16", "albumId": "album_1780433111885", "side": "F2", "name": "Chontane - Jul", "bpm": 69, "camelot": "10A", "duration": "5:03"}, {"id": "album_1780433111885_t17", "albumId": "album_1780433111885", "side": "F3", "name": "Invexis - Summer Night", "bpm": 136, "camelot": "8A", "duration": "5:18"}, {"id": "album_1780433279351_t0", "albumId": "album_1780433279351", "side": "A1", "name": "Sounds from the Past II", "bpm": 108, "camelot": "8B", "duration": "5:15"}, {"id": "album_1780433279351_t1", "albumId": "album_1780433279351", "side": "A2", "name": "Propulsion", "bpm": 145, "camelot": "4B", "duration": "4:54"}, {"id": "album_1780433279351_t2", "albumId": "album_1780433279351", "side": "B1", "name": "Locura", "bpm": 146, "camelot": "10B", "duration": "5:05"}, {"id": "album_1780433279351_t3", "albumId": "album_1780433279351", "side": "B2", "name": "Stroke", "bpm": 145, "camelot": "9A", "duration": "4:54"}, {"id": "album_1780433279351_t4", "albumId": "album_1780433279351", "side": "B3", "name": "Nudge", "bpm": 145, "camelot": "7B", "duration": "4:55"}, {"id": "album_1780433461841_t0", "albumId": "album_1780433461841", "side": "A1", "name": "Sounds From The Past III", "bpm": 108, "camelot": "3A", "duration": "4:46"}, {"id": "album_1780433461841_t1", "albumId": "album_1780433461841", "side": "A2", "name": "Fusion", "bpm": 145, "camelot": "1A", "duration": "4:59"}, {"id": "album_1780433461841_t2", "albumId": "album_1780433461841", "side": "A3", "name": "Shimmer", "bpm": 145, "camelot": "12A", "duration": "4:54"}, {"id": "album_1780433461841_t3", "albumId": "album_1780433461841", "side": "B1", "name": "Estar Farto", "bpm": 145, "camelot": "7A", "duration": "5:32"}, {"id": "album_1780433461841_t4", "albumId": "album_1780433461841", "side": "B2", "name": "Bittersweet", "bpm": 145, "camelot": "3B", "duration": "5:32"}, {"id": "album_1783615679873_t0", "albumId": "album_1783615679873", "side": "A1", "name": "MILKSHAKE LOVE", "bpm": 140, "camelot": "8B", "duration": "5:18"}, {"id": "album_1783615679873_t1", "albumId": "album_1783615679873", "side": "A2", "name": "GGENTLE", "bpm": 141, "camelot": "5A", "duration": "6:14"}, {"id": "album_1783615679873_t2", "albumId": "album_1783615679873", "side": "B1", "name": "VULCANO", "bpm": 140, "camelot": "6A", "duration": "5:42"}, {"id": "album_1783615679873_t3", "albumId": "album_1783615679873", "side": "B2", "name": "SHE LALAH", "bpm": 138, "camelot": "5A", "duration": "5:40"}, {"id": "album_1783615964288_t0", "albumId": "album_1783615964288", "side": "A1", "name": "Until It Fades", "bpm": 142, "camelot": "2A", "duration": "5:17"}, {"id": "album_1783615964288_t1", "albumId": "album_1783615964288", "side": "A2", "name": "Blackout Protocol", "bpm": 140, "camelot": "9B", "duration": "5:17"}, {"id": "album_1783615964288_t2", "albumId": "album_1783615964288", "side": "B1", "name": "Revolt", "bpm": 142, "camelot": "9A", "duration": "5:21"}, {"id": "album_1783615964288_t3", "albumId": "album_1783615964288", "side": "B2", "name": "Traces Of Spring", "bpm": 140, "camelot": "8B", "duration": "5:46"}, {"id": "album_1783616163057_t0", "albumId": "album_1783616163057", "side": "A1", "name": "Where The Wind Blows", "bpm": 141, "camelot": "12A", "duration": "5:56"}, {"id": "album_1783616163057_t1", "albumId": "album_1783616163057", "side": "A2", "name": "Train Dreams", "bpm": 143, "camelot": "9A", "duration": "4:45"}, {"id": "album_1783616163057_t2", "albumId": "album_1783616163057", "side": "B1", "name": "I'm Still Standing", "bpm": 141, "camelot": "12B", "duration": "5:28"}, {"id": "album_1783616163057_t3", "albumId": "album_1783616163057", "side": "B2", "name": "Shady Sands", "bpm": 141, "camelot": "12A", "duration": "5:14"}, {"id": "album_1783616163057_t4", "albumId": "album_1783616163057", "side": "C1", "name": "The Golden Rule", "bpm": 140, "camelot": "4A", "duration": "4:49"}, {"id": "album_1783616163057_t5", "albumId": "album_1783616163057", "side": "C2", "name": "Black List", "bpm": 140, "camelot": "2B", "duration": "4:36"}, {"id": "album_1783616163057_t6", "albumId": "album_1783616163057", "side": "D1", "name": "Four Seven Eight", "bpm": 152, "camelot": "7A", "duration": "4:15"}, {"id": "album_1783616163057_t7", "albumId": "album_1783616163057", "side": "D2", "name": "Four Seven Eight", "bpm": 138, "camelot": "8A", "duration": "5:34"}, {"id": "album_1783622764406_t0", "albumId": "album_1783622764406", "side": "A1", "name": "Shagohod", "bpm": 144, "camelot": "4A", "duration": ""}, {"id": "album_1783622764406_t1", "albumId": "album_1783622764406", "side": "A2", "name": "Enlightenment", "bpm": 139, "camelot": "1A", "duration": ""}, {"id": "album_1783622764406_t2", "albumId": "album_1783622764406", "side": "B1", "name": "Bold", "bpm": 144, "camelot": "4A", "duration": ""}, {"id": "album_1783622764406_t3", "albumId": "album_1783622764406", "side": "B2", "name": "Time In Motion", "bpm": 144, "camelot": "2A", "duration": ""}, {"id": "album_1783622961225_t0", "albumId": "album_1783622961225", "side": "A1", "name": "M-Tallic", "bpm": 141, "camelot": "3A", "duration": "5:01"}, {"id": "album_1783622961225_t1", "albumId": "album_1783622961225", "side": "A2", "name": "Reality Check", "bpm": 140, "camelot": "2A", "duration": "3:55"}, {"id": "album_1783622961225_t2", "albumId": "album_1783622961225", "side": "B1", "name": "HYB1", "bpm": 141, "camelot": "6A", "duration": "4:20"}, {"id": "album_1783622961225_t3", "albumId": "album_1783622961225", "side": "B2", "name": "HYB2", "bpm": 141, "camelot": "1A", "duration": "4:34"}, {"id": "album_1783623857542_t0", "albumId": "album_1783623857542", "side": "A1", "name": "A Crack in the Sidewalk", "bpm": 145, "camelot": "11B", "duration": ""}, {"id": "album_1783623857542_t1", "albumId": "album_1783623857542", "side": "A2", "name": "The Freeway at Dawn", "bpm": 140, "camelot": "7A", "duration": ""}, {"id": "album_1783623857542_t2", "albumId": "album_1783623857542", "side": "B1", "name": "Hypersis", "bpm": 145, "camelot": "4A", "duration": ""}, {"id": "album_1783623857542_t3", "albumId": "album_1783623857542", "side": "B2", "name": "Skydivers", "bpm": 145, "camelot": "5B", "duration": ""}, {"id": "album_1783623857542_t4", "albumId": "album_1783623857542", "side": "C1", "name": "Thinkers", "bpm": 142, "camelot": "5A", "duration": ""}, {"id": "album_1783623857542_t5", "albumId": "album_1783623857542", "side": "C2", "name": "Nekyia", "bpm": 145, "camelot": "1B", "duration": ""}, {"id": "album_1783623857542_t6", "albumId": "album_1783623857542", "side": "D1", "name": "Stigmatic", "bpm": 107, "camelot": "11B", "duration": ""}, {"id": "album_1783623857542_t7", "albumId": "album_1783623857542", "side": "D2", "name": "Sibia", "bpm": 146, "camelot": "6A", "duration": ""}, {"id": "album_1783629966976_t0", "albumId": "album_1783629966976", "side": "A1", "name": "FANK - Amatriciana", "bpm": 145, "camelot": "6A", "duration": "4:28"}, {"id": "album_1783629966976_t1", "albumId": "album_1783629966976", "side": "A2", "name": "Vanya Velin - Oxygen Drift", "bpm": 143, "camelot": "9B", "duration": "4:39"}, {"id": "album_1783629966976_t2", "albumId": "album_1783629966976", "side": "A3", "name": "Vilchezz - Nights End Dubs", "bpm": 138, "camelot": "7A", "duration": "4:14"}, {"id": "album_1783629966976_t3", "albumId": "album_1783629966976", "side": "B1", "name": "Rare Mamba - Disorder", "bpm": 145, "camelot": "5B", "duration": "4:40"}, {"id": "album_1783629966976_t4", "albumId": "album_1783629966976", "side": "B2", "name": "MAURER - Corporate Smile", "bpm": 144, "camelot": "6A", "duration": "5:24"}, {"id": "album_1783629966976_t5", "albumId": "album_1783629966976", "side": "B3", "name": "Josh Heywood - Desire", "bpm": 144, "camelot": "5A", "duration": "5:23"}, {"id": "album_1783631576506_t0", "albumId": "album_1783631576506", "side": "A1", "name": "Daydream", "bpm": 145, "camelot": "8B", "duration": "5:21"}, {"id": "album_1783631576506_t1", "albumId": "album_1783631576506", "side": "A2", "name": "Castles in the Air", "bpm": 145, "camelot": "8A", "duration": "5:18"}, {"id": "album_1783631576506_t2", "albumId": "album_1783631576506", "side": "B1", "name": "Metallic Tapes", "bpm": 145, "camelot": "8A", "duration": "5:18"}, {"id": "album_1783631576506_t3", "albumId": "album_1783631576506", "side": "B2", "name": "In the Blink of an Eye", "bpm": 145, "camelot": "10A", "duration": "4:53"}, {"id": "album_1783631807870_t0", "albumId": "album_1783631807870", "side": "A1", "name": "Brain Meltdown — Frazier", "bpm": 142, "camelot": "6A", "duration": "5:31"}, {"id": "album_1783631807870_t1", "albumId": "album_1783631807870", "side": "A2", "name": "Receptor — Invexis", "bpm": 143, "camelot": "1A", "duration": "4:57"}, {"id": "album_1783631807870_t2", "albumId": "album_1783631807870", "side": "B1", "name": "Killer Instinct — Elyas", "bpm": 142, "camelot": "10B", "duration": "5:25"}, {"id": "album_1783631807870_t3", "albumId": "album_1783631807870", "side": "B2", "name": "Art Nouveau — SERA J", "bpm": 140, "camelot": "8A", "duration": "5:02"}, {"id": "album_1783631807870_t4", "albumId": "album_1783631807870", "side": "B3", "name": "Split Shot — AK1 & Benkhlifa", "bpm": 142, "camelot": "11B", "duration": "5:29"}, {"id": "album_1783631942516_t0", "albumId": "album_1783631942516", "side": "A1", "name": "Dopamine Rush", "bpm": 144, "camelot": "2B", "duration": "05:39"}, {"id": "album_1783631942516_t1", "albumId": "album_1783631942516", "side": "A2", "name": "Intrinsic Drive", "bpm": 144, "camelot": "12A", "duration": "05:10"}, {"id": "album_1783631942516_t2", "albumId": "album_1783631942516", "side": "B1", "name": "For Marco", "bpm": 144, "camelot": "1A", "duration": "04:30"}, {"id": "album_1783631942516_t3", "albumId": "album_1783631942516", "side": "B2", "name": "Steady Pace", "bpm": 144, "camelot": "8A", "duration": "04:16"}, {"id": "album_1783631942516_t4", "albumId": "album_1783631942516", "side": "B3", "name": "Greedy Man", "bpm": 144, "camelot": "12B", "duration": "04:42"}, {"id": "album_1783642753906_t0", "albumId": "album_1783642753906", "side": "A1", "name": "Flow (Original Mix)", "bpm": 135, "camelot": "3A", "duration": "6:54"}, {"id": "album_1783642753906_t1", "albumId": "album_1783642753906", "side": "B1", "name": "Flow (Chord Dub)", "bpm": 135, "camelot": "9A", "duration": "5:44"}, {"id": "album_1783642753906_t2", "albumId": "album_1783642753906", "side": "B2", "name": "Flow (Breakbeat Mix)", "bpm": 135, "camelot": "2A", "duration": "4:41"}, {"id": "album_1783643388373_t0", "albumId": "album_1783643388373", "side": "A1", "name": "Mirage", "bpm": 144, "camelot": "7B", "duration": "4:54"}, {"id": "album_1783643388373_t1", "albumId": "album_1783643388373", "side": "A2", "name": "Respective", "bpm": 142, "camelot": "10B", "duration": "4:59"}, {"id": "album_1783643388373_t2", "albumId": "album_1783643388373", "side": "B1", "name": "Let That Sink", "bpm": 144, "camelot": "10B", "duration": "5:08"}, {"id": "album_1783643388373_t3", "albumId": "album_1783643388373", "side": "B2", "name": "Zeitgeist", "bpm": 142, "camelot": "9B", "duration": "5:39"}, {"id": "album_1783643903760_t0", "albumId": "album_1783643903760", "side": "A1", "name": "Funk Matter", "bpm": 140, "camelot": "7B", "duration": "6:32"}, {"id": "album_1783643903760_t1", "albumId": "album_1783643903760", "side": "A2", "name": "Alkaline", "bpm": 140, "camelot": "1A", "duration": "6:39"}, {"id": "album_1783643903760_t2", "albumId": "album_1783643903760", "side": "B1", "name": "Funk Matter (Valentino Kanzyani Remix)", "bpm": 140, "camelot": "7A", "duration": "6:36"}, {"id": "album_1783643903760_t3", "albumId": "album_1783643903760", "side": "B2", "name": "Funk Matter (Agent Orange Remix)", "bpm": 140, "camelot": "7A", "duration": "6:25"}, {"id": "album_1783644140272_t0", "albumId": "album_1783644140272", "side": "A1", "name": "Black Water", "bpm": 139, "camelot": "1A", "duration": "5:41"}, {"id": "album_1783644140272_t1", "albumId": "album_1783644140272", "side": "A2", "name": "Black Waters", "bpm": 139, "camelot": "9A", "duration": "4:51"}, {"id": "album_1783644140272_t2", "albumId": "album_1783644140272", "side": "B1", "name": "Untold", "bpm": 135, "camelot": "4A", "duration": "5:39"}, {"id": "album_1783644540029_t0", "albumId": "album_1783644540029", "side": "A1", "name": "Exoskeleton", "bpm": 139, "camelot": "9A", "duration": "05:36"}, {"id": "album_1783644540029_t1", "albumId": "album_1783644540029", "side": "A2", "name": "Sauve Moi", "bpm": 137, "camelot": "6A", "duration": "04:43"}, {"id": "album_1783644540029_t2", "albumId": "album_1783644540029", "side": "B1", "name": "Lick Your Soul", "bpm": 140, "camelot": "1B", "duration": "05:05"}, {"id": "album_1783644540029_t3", "albumId": "album_1783644540029", "side": "B2", "name": "Body Whispers", "bpm": 137, "camelot": "9B", "duration": "05:11"}, {"id": "album_1783645513016_t0", "albumId": "album_1783645513016", "side": "A1", "name": "Chlär–\tCipe Ortni", "bpm": 137, "camelot": "5B", "duration": "5:15"}, {"id": "album_1783645513016_t1", "albumId": "album_1783645513016", "side": "A2", "name": "Hemka–\tRich Sex", "bpm": 144, "camelot": "12A", "duration": "4:53"}, {"id": "album_1783645513016_t2", "albumId": "album_1783645513016", "side": "B1", "name": "Rødhåd– Wormhole Situation", "bpm": 135, "camelot": "9B", "duration": "5:55"}, {"id": "album_1783645513016_t3", "albumId": "album_1783645513016", "side": "B2", "name": "JSPRV35– Soulsearch", "bpm": 137, "camelot": "7B", "duration": "5:11"}, {"id": "album_1783645513016_t4", "albumId": "album_1783645513016", "side": "C1", "name": "Ignez– A Love Dream", "bpm": 104, "camelot": "1A", "duration": "6:26"}, {"id": "album_1783645513016_t5", "albumId": "album_1783645513016", "side": "C2", "name": "Lobster – Whispers Of The Muse", "bpm": 142, "camelot": "1B", "duration": "5:29"}, {"id": "album_1783645513016_t6", "albumId": "album_1783645513016", "side": "D1", "name": "Quelza –\tAutomated Assistance Program", "bpm": 115, "camelot": "4A", "duration": "6:02"}, {"id": "album_1783645513016_t7", "albumId": "album_1783645513016", "side": "D2", "name": "Beste Hira – Babe2", "bpm": 138, "camelot": "5A", "duration": "4:54"}, {"id": "album_1783645513016_t8", "albumId": "album_1783645513016", "side": "E1", "name": "Alarico – Rugiada", "bpm": 143, "camelot": "6A", "duration": "5:49"}, {"id": "album_1783645513016_t9", "albumId": "album_1783645513016", "side": "E2", "name": "Setaoc Mass – Blink", "bpm": 138, "camelot": "3B", "duration": "5:07"}, {"id": "album_1783645513016_t10", "albumId": "album_1783645513016", "side": "F1", "name": "Cleric – Kluis", "bpm": 145, "camelot": "9A", "duration": "5:21"}, {"id": "album_1783645513016_t11", "albumId": "album_1783645513016", "side": "F2", "name": "Grace Dahl – The Green Room", "bpm": 140, "camelot": "12A", "duration": "5:11"}, {"id": "album_1783645513016_t12", "albumId": "album_1783645513016", "side": "G1", "name": "Oscar Mulero – Into The Light", "bpm": 138, "camelot": "4B", "duration": "5:14"}, {"id": "album_1783645513016_t13", "albumId": "album_1783645513016", "side": "G2", "name": "Phil Berg  – Skid Row", "bpm": 140, "camelot": "1A", "duration": "5:29"}, {"id": "album_1783645513016_t14", "albumId": "album_1783645513016", "side": "H1", "name": "BLANKA – After Making Love", "bpm": 140, "camelot": "8A", "duration": "5:29"}, {"id": "album_1783645513016_t15", "albumId": "album_1783645513016", "side": "H2", "name": "Yanamaste – Cello", "bpm": 147, "camelot": "9A", "duration": "5:15"}, {"id": "album_1783645513016_t16", "albumId": "album_1783645513016", "side": "I1", "name": "Stef Mendesidis – License To Fly", "bpm": 145, "camelot": "8A", "duration": "4:43"}, {"id": "album_1783645513016_t17", "albumId": "album_1783645513016", "side": "I2", "name": "Lars Huismann – Nebula", "bpm": 145, "camelot": "6A", "duration": "6:06"}, {"id": "album_1783645513016_t18", "albumId": "album_1783645513016", "side": "J1", "name": "ANNĒ – Dusk", "bpm": 145, "camelot": "6A", "duration": "4:41"}, {"id": "album_1783645513016_t19", "albumId": "album_1783645513016", "side": "J2", "name": "Chontane – Tisash", "bpm": 142, "camelot": "11A", "duration": "5:00"}, {"id": "album_1783647171732_t0", "albumId": "album_1783647171732", "side": "A1", "name": "Frizione Original Mix - Alarico", "bpm": 141, "camelot": "12A", "duration": "5:28"}, {"id": "album_1783647171732_t1", "albumId": "album_1783647171732", "side": "A2", "name": "The Tower Original Mix - Ø PHASE", "bpm": 142, "camelot": "4A", "duration": "6:11"}, {"id": "album_1783647171732_t2", "albumId": "album_1783647171732", "side": "B1", "name": "Mental Image Original Mix - Toobris", "bpm": 140, "camelot": "1A", "duration": "5:47"}, {"id": "album_1783647171732_t3", "albumId": "album_1783647171732", "side": "B2", "name": "Disparition Original Mix - Justine Perry", "bpm": 140, "camelot": "1B", "duration": "5:20"}, {"id": "album_1783647171732_t4", "albumId": "album_1783647171732", "side": "B3", "name": "Subliminal Message Original Mix - Vinicius Honorio", "bpm": 142, "camelot": "12A", "duration": "5:49"}, {"id": "album_1783647171732_t5", "albumId": "album_1783647171732", "side": "C1", "name": "Black Hawk Original Mix - Rene Wise", "bpm": 134, "camelot": "4B", "duration": "5:19"}, {"id": "album_1783647171732_t6", "albumId": "album_1783647171732", "side": "C2", "name": "Revitalize Original Mix - Uvall", "bpm": 137, "camelot": "11B", "duration": "5:32"}, {"id": "album_1783647171732_t7", "albumId": "album_1783647171732", "side": "D1", "name": "Nyuck Original Mix - Kabay", "bpm": 141, "camelot": "12B", "duration": "5:51"}, {"id": "album_1783647171732_t8", "albumId": "album_1783647171732", "side": "D2", "name": "Kandjar Original Mix - Tauceti", "bpm": 134, "camelot": "10A", "duration": "5:28"}, {"id": "album_1783647171732_t9", "albumId": "album_1783647171732", "side": "D3", "name": "Drone Original Mix - UFO95", "bpm": 145, "camelot": "9A", "duration": "5:37"}, {"id": "album_1783647171732_t10", "albumId": "album_1783647171732", "side": "E1", "name": "Milankovitch Original Mix - Chlär", "bpm": 105, "camelot": "12A", "duration": "5:19"}, {"id": "album_1783647171732_t11", "albumId": "album_1783647171732", "side": "E2", "name": "Dryades Original Mix - Hyden", "bpm": 138, "camelot": "11A", "duration": "5:44"}, {"id": "album_1783647171732_t12", "albumId": "album_1783647171732", "side": "F1", "name": "Marilyn Original Mix - Mathys Lenne", "bpm": 134, "camelot": "11B", "duration": "5:47"}, {"id": "album_1783647171732_t13", "albumId": "album_1783647171732", "side": "F2", "name": "Apparition Original Mix - Ana Rs", "bpm": 136, "camelot": "9A", "duration": "5:34"}, {"id": "album_1783647171732_t14", "albumId": "album_1783647171732", "side": "F3", "name": "Dream State Original Mix - Kameliia", "bpm": 146, "camelot": "10A", "duration": "5:36"}, {"id": "album_1783647171732_t15", "albumId": "album_1783647171732", "side": "G1", "name": "Climbing The Way Down - Quelza", "bpm": 142, "camelot": "2A", "duration": "6:33"}, {"id": "album_1783647171732_t16", "albumId": "album_1783647171732", "side": "G2", "name": "Espelho - Temudo", "bpm": 139, "camelot": "10B", "duration": "6:30"}, {"id": "album_1783647171732_t17", "albumId": "album_1783647171732", "side": "H1", "name": "The Force Around - Tadeo", "bpm": 136, "camelot": "4A", "duration": "5:05"}, {"id": "album_1783647171732_t18", "albumId": "album_1783647171732", "side": "H2", "name": "All Is Dust - Lobster", "bpm": 140, "camelot": "10A", "duration": "5:32"}, {"id": "album_1783647171732_t19", "albumId": "album_1783647171732", "side": "H3", "name": "Arthur Robert - Accretion Disk", "bpm": 140, "camelot": "7A", "duration": "5:50"}, {"id": "album_1783647171732_t20", "albumId": "album_1783647171732", "side": "I1", "name": "The Black-Eyed Blonde Original Mix - Vilchezz", "bpm": 144, "camelot": "12A", "duration": "5:22"}, {"id": "album_1783647171732_t21", "albumId": "album_1783647171732", "side": "I2", "name": "Oxadia Original Mix - Rebecca Delle Piane", "bpm": 146, "camelot": "11A", "duration": "5:07"}, {"id": "album_1783647171732_t22", "albumId": "album_1783647171732", "side": "J1", "name": "Jet Lag Original Mix - Vil", "bpm": 138, "camelot": "8A", "duration": "5:26"}, {"id": "album_1783647171732_t23", "albumId": "album_1783647171732", "side": "J2", "name": "Resurrect Original Mix - Red Rooms", "bpm": 142, "camelot": "6B", "duration": "5:15"}, {"id": "album_1783647171732_t24", "albumId": "album_1783647171732", "side": "J3", "name": "Future Nostalgia Original Mix - Abstract Division", "bpm": 135, "camelot": "12B", "duration": "5:58"}]};
+
+function loadDB() {
+  try {
+    const saved = localStorage.getItem('vinylOS_db');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      // If the bundled DB has more albums, merge — never lose user edits
+      if (FULL_COLLECTION_DB.albums.length > (parsed.albums||[]).length) {
+        // Add albums from bundle that don't exist in saved
+        const savedIds = new Set((parsed.albums||[]).map(a=>a.id));
+        const newAlbums = FULL_COLLECTION_DB.albums.filter(a=>!savedIds.has(a.id));
+        const newTracks = FULL_COLLECTION_DB.tracks.filter(t=>newAlbums.some(a=>a.id===t.albumId));
+        parsed.albums = [...(parsed.albums||[]), ...newAlbums];
+        parsed.tracks = [...(parsed.tracks||[]), ...newTracks];
+        db = parsed;
+        saveDB();
+      } else {
+        db = parsed;
+      }
+    } else {
+      db = JSON.parse(JSON.stringify(FULL_COLLECTION_DB));
+      saveDB();
+    }
+  } catch(e) {
+    db = JSON.parse(JSON.stringify(FULL_COLLECTION_DB));
+    saveDB();
+  }
+  updateCount();
+}
+
+function saveDB() {
+  localStorage.setItem('vinylOS_db', JSON.stringify(db));
+  updateCount();
+}
+
+function updateCount() {
+  document.getElementById('recordCountDisplay').textContent = db.albums.length;
+  populateFilters();
+  populateTrackSelector();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// TAB NAVIGATION
+// ═══════════════════════════════════════════════════════════════════════
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    if (b.textContent.toLowerCase().includes(tab.substring(0,4))) b.classList.add('active');
+  });
+  if (tab === 'library') renderLibrary();
+  if (tab === 'camelot') renderCamelotWheel();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// LIBRARY RENDER
+// ═══════════════════════════════════════════════════════════════════════
+
+let currentView = 'grid';
+let sortField = null, sortDir = 1;
+
+function setView(v) {
+  currentView = v;
+  document.getElementById('gridViewBtn').classList.toggle('active', v==='grid');
+  document.getElementById('listViewBtn').classList.toggle('active', v==='list');
+  document.getElementById('libraryGrid').style.display = v==='grid' ? 'grid' : 'none';
+  document.getElementById('libraryTable').style.display = v==='list' ? 'table' : 'none';
+  renderLibrary();
+}
+
+function populateFilters() {
+  const keys = [...new Set(db.tracks.map(t=>t.camelot).filter(Boolean))].sort((a,b)=>{
+    const na=parseInt(a), nb=parseInt(b);
+    if(na!==nb) return na-nb;
+    return a.slice(-1).localeCompare(b.slice(-1));
+  });
+  const sel = document.getElementById('keyFilter');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Todas las keys</option>' + keys.map(k=>`<option value="${k}">${k} — ${CAMELOT_KEYS[k]||''}</option>`).join('');
+  sel.value = cur;
+}
+
+function getFilteredTracks() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const key = document.getElementById('keyFilter').value;
+  const bpmRange = document.getElementById('bpmFilter').value;
+  
+  return db.tracks.filter(t => {
+    const album = db.albums.find(a=>a.id===t.albumId)||{title:'',artist:''};
+    const matchQ = !q || 
+      (t.name||'').toLowerCase().includes(q) ||
+      (album.title||'').toLowerCase().includes(q) ||
+      (album.artist||'').toLowerCase().includes(q) ||
+      (t.camelot||'').toLowerCase().includes(q);
+    const matchKey = !key || t.camelot === key;
+    let matchBpm = true;
+    if (bpmRange) {
+      const [lo,hi] = bpmRange.split('-').map(Number);
+      matchBpm = t.bpm >= lo && t.bpm < hi;
+    }
+    return matchQ && matchKey && matchBpm;
+  });
+}
+
+function renderLibrary() {
+  const tracks = getFilteredTracks();
+  
+  // Group by album for grid view
+  const albumMap = {};
+  tracks.forEach(t => {
+    if (!albumMap[t.albumId]) albumMap[t.albumId] = { tracks: [] };
+    albumMap[t.albumId].tracks.push(t);
+  });
+
+  if (currentView === 'grid') {
+    const grid = document.getElementById('libraryGrid');
+    if (!Object.keys(albumMap).length) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h3>SIN RESULTADOS</h3><p>Prueba con otros filtros</p></div>';
+      return;
+    }
+    grid.innerHTML = Object.entries(albumMap).map(([albumId, data]) => {
+      const album = db.albums.find(a=>a.id===albumId)||{title:'?',artist:'?'};
+      const firstKey = data.tracks[0]?.camelot || '?';
+      const color = getCamelotColor(firstKey);
+      const titleEl = album.link 
+        ? `<a href="${album.link}" target="_blank">${album.title}</a>` 
+        : album.title;
+      return `
+        <div class="vinyl-card" onclick="showAlbumDetail('${albumId}')">
+          <div class="card-header">
+            <div class="camelot-badge" style="background:${color}">${firstKey}</div>
+            <div>
+              <div class="card-title">${titleEl}</div>
+              <div style="font-size:11px;color:var(--muted)">${album.artist||''}</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <ul class="track-list">
+              ${data.tracks.map(t=>`
+                <li class="track-item">
+                  <span class="track-side">${t.side||''}</span>
+                  <span class="track-name">${t.name}</span>
+                  <span class="track-meta">
+                    ${t.bpm ? `<span class="tag bpm">${t.bpm}</span>` : ''}
+                    ${t.camelot ? `<span class="tag key">${t.camelot}</span>` : ''}
+                  </span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } else {
+    // List view
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = tracks.map(t => {
+      const album = db.albums.find(a=>a.id===t.albumId)||{title:'?',artist:'?'};
+      const color = getCamelotColor(t.camelot);
+      return `
+        <tr>
+          <td><span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:${color};color:#000;font-family:'Space Mono',monospace;font-size:9px;font-weight:700">${t.camelot||'?'}</span></td>
+          <td style="color:var(--muted)">${album.link?`<a href="${album.link}" target="_blank" style="color:var(--muted);text-decoration:none">${album.title}</a>`:album.title}</td>
+          <td>${t.name}</td>
+          <td><span class="tag bpm">${t.bpm||'—'}</span></td>
+          <td style="font-size:11px;color:var(--muted)">${CAMELOT_KEYS[t.camelot]||''}</td>
+          <td style="color:var(--muted)">${t.duration||'—'}</td>
+          <td><button class="btn secondary" style="padding:4px 10px;font-size:9px" onclick="loadInPerf('${t.id}')">▶ PLAY</button></td>
+        </tr>
+      `;
+    }).join('');
+  }
+}
+
+function sortTable(field) {
+  if (sortField === field) sortDir *= -1;
+  else { sortField = field; sortDir = 1; }
+  renderLibrary();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// CAMELOT WHEEL
+// ═══════════════════════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════════════
+// CAMELOT WHEEL — FULL REDESIGN
+// ═══════════════════════════════════════════════════════════════════════
+
+const CAM_NOTE_NAMES = {
+  '1A':'Ab min','1B':'B maj',
+  '2A':'Eb min','2B':'F# maj',
+  '3A':'Bb min','3B':'Db maj',
+  '4A':'F min', '4B':'Ab maj',
+  '5A':'C min', '5B':'Eb maj',
+  '6A':'G min', '6B':'Bb maj',
+  '7A':'D min', '7B':'F maj',
+  '8A':'A min', '8B':'C maj',
+  '9A':'E min', '9B':'G maj',
+  '10A':'B min','10B':'D maj',
+  '11A':'F# min','11B':'A maj',
+  '12A':'Db min','12B':'E maj'
+};
+
+const CAM_COLORS = {
+  1:'#e05555', 2:'#e07830', 3:'#d4b800', 4:'#4caf6e',
+  5:'#3a86e8', 6:'#9333ea', 7:'#db2777', 8:'#0d9488',
+  9:'#ea6b10', 10:'#65a30d', 11:'#0891b2', 12:'#7c3aed'
+};
+
+let selectedWheelKey = null;
+
+function renderCamelotWheel() {
+  const svg = document.getElementById('camelotWheel');
+  if (!svg) return;
+  svg.innerHTML = '';
+
+  const cx = 230, cy = 230;
+  const R_OUT = 218;   // outer edge
+  const R_MID = 148;   // boundary between B and A rings
+  const R_IN  = 75;    // inner edge of A ring
+  const R_CTR = 38;    // center circle
+
+  const slices = 12;
+  const step = (2 * Math.PI) / slices;
+  // Start offset so 12 is at top
+  const offset = -Math.PI / 2 - step / 2;
+
+  for (let i = 0; i < slices; i++) {
+    const num = (i + 1).toString();
+    const a1 = offset + i * step;
+    const a2 = a1 + step;
+    const aMid = a1 + step / 2;
+    const col = CAM_COLORS[i+1];
+
+    // ── B ring (outer, major) ──
+    const keyB = num + 'B';
+    const gB = makeSVGArcPath(cx, cy, R_MID + 2, R_OUT, a1, a2);
+    gB.setAttribute('fill', col);
+    gB.setAttribute('opacity', selectedWheelKey === keyB ? '1' : '0.82');
+    gB.setAttribute('stroke', '#080808');
+    gB.setAttribute('stroke-width', '2');
+    gB.style.cursor = 'pointer';
+    gB.style.transition = 'opacity 0.15s';
+    gB.addEventListener('click', (e) => { e.stopPropagation(); handleWheelClick(keyB); });
+    svg.appendChild(gB);
+
+    // B label (2 lines: note + camelot)
+    const bNoteR = (R_MID + 2 + R_OUT) / 2;
+    const bx = cx + bNoteR * Math.cos(aMid);
+    const by = cy + bNoteR * Math.sin(aMid);
+    appendSVGText(svg, bx, by - 7, keyB, '#000', 10, '700', 'pointer');
+    const bNote = CAM_NOTE_NAMES[keyB] || '';
+    const bNoteParts = bNote.split(' ');
+    appendSVGText(svg, bx, by + 6, bNoteParts[0], '#000', 9, '400', 'pointer');
+    appendSVGText(svg, bx, by + 17, bNoteParts[1] || '', '#00000088', 8, '400', 'pointer');
+
+    // ── A ring (inner, minor) ──
+    const keyA = num + 'A';
+    const gA = makeSVGArcPath(cx, cy, R_IN + 2, R_MID - 2, a1, a2);
+    gA.setAttribute('fill', col);
+    gA.setAttribute('opacity', selectedWheelKey === keyA ? '0.95' : '0.52');
+    gA.setAttribute('stroke', '#080808');
+    gA.setAttribute('stroke-width', '2');
+    gA.style.cursor = 'pointer';
+    gA.style.transition = 'opacity 0.15s';
+    gA.addEventListener('click', (e) => { e.stopPropagation(); handleWheelClick(keyA); });
+    svg.appendChild(gA);
+
+    // A label
+    const aNoteR = (R_IN + 2 + R_MID - 2) / 2;
+    const ax = cx + aNoteR * Math.cos(aMid);
+    const ay = cy + aNoteR * Math.sin(aMid);
+    appendSVGText(svg, ax, ay - 6, keyA, '#fff', 9, '700', 'pointer');
+    const aNote = CAM_NOTE_NAMES[keyA] || '';
+    const aNoteParts = aNote.split(' ');
+    appendSVGText(svg, ax, ay + 5, aNoteParts[0], '#ffffffcc', 8, '400', 'pointer');
+  }
+
+  // Center circle
+  const cCircle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  cCircle.setAttribute('cx', cx); cCircle.setAttribute('cy', cy);
+  cCircle.setAttribute('r', R_CTR);
+  cCircle.setAttribute('fill', '#111');
+  cCircle.setAttribute('stroke', '#2a2a2a');
+  cCircle.setAttribute('stroke-width', '1.5');
+  svg.appendChild(cCircle);
+
+  // Center text
+  appendSVGText(svg, cx, cy - 5, 'CAMELOT', '#444', 9, '400', 'none');
+  appendSVGText(svg, cx, cy + 8, 'WHEEL', '#444', 9, '400', 'none');
+
+  // Highlight ring around selected
+  if (selectedWheelKey) {
+    const num = parseInt(selectedWheelKey);
+    const isB = selectedWheelKey.endsWith('B');
+    const i = num - 1;
+    const a1 = offset + i * step;
+    const a2 = a1 + step;
+    const ring = makeSVGArcPath(cx, cy,
+      isB ? R_MID + 2 : R_IN + 2,
+      isB ? R_OUT      : R_MID - 2,
+      a1, a2);
+    ring.setAttribute('fill', 'none');
+    ring.setAttribute('stroke', '#e8ff3c');
+    ring.setAttribute('stroke-width', '3');
+    ring.setAttribute('pointer-events', 'none');
+    svg.appendChild(ring);
+  }
+}
+
+function makeSVGArcPath(cx, cy, r1, r2, a1, a2) {
+  const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+  const c1 = Math.cos(a1), s1 = Math.sin(a1);
+  const c2 = Math.cos(a2), s2 = Math.sin(a2);
+  const large = (a2 - a1) > Math.PI ? 1 : 0;
+  const d = [
+    `M ${cx+r1*c1} ${cy+r1*s1}`,
+    `A ${r1} ${r1} 0 ${large} 1 ${cx+r1*c2} ${cy+r1*s2}`,
+    `L ${cx+r2*c2} ${cy+r2*s2}`,
+    `A ${r2} ${r2} 0 ${large} 0 ${cx+r2*c1} ${cy+r2*s1}`,
+    'Z'
+  ].join(' ');
+  path.setAttribute('d', d);
+  return path;
+}
+
+function appendSVGText(svg, x, y, text, fill, size, weight, pe) {
+  const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+  t.setAttribute('x', x); t.setAttribute('y', y);
+  t.setAttribute('text-anchor', 'middle');
+  t.setAttribute('fill', fill);
+  t.setAttribute('font-family', 'DM Sans, sans-serif');
+  t.setAttribute('font-size', size);
+  t.setAttribute('font-weight', weight);
+  t.setAttribute('pointer-events', pe);
+  t.textContent = text;
+  svg.appendChild(t);
+  return t;
+}
+
+function handleWheelClick(key) {
+  selectedWheelKey = key;
+  renderCamelotWheel();
+  renderCamelotResults(key);
+}
+
+function getHarmonicKeys(key) {
+  // Theory: same key (perfect), ±1 same mode (energy shift), mode swap same number (color change)
+  // Also: +7 semitones = dominant (tension → release)
+  const num = parseInt(key);
+  const mode = key.slice(-1); // A or B
+  const otherMode = mode === 'A' ? 'B' : 'A';
+  const prev = ((num - 2 + 12) % 12) + 1;
+  const next = (num % 12) + 1;
+
+  return {
+    perfect:  [key],
+    adjacent: [`${prev}${mode}`, `${next}${mode}`],
+    modeSwap: [`${num}${otherMode}`],
+    energy:   [`${prev}${otherMode}`, `${next}${otherMode}`]
+  };
+}
+
+function renderCamelotResults(key) {
+  document.getElementById('camelotEmptyState').style.display = 'none';
+  document.getElementById('camelotResults').style.display = 'block';
+
+  const col = CAM_COLORS[parseInt(key)];
+  const noteName = CAM_NOTE_NAMES[key] || key;
+
+  // Update top display
+  document.getElementById('wheelKeyName').style.display = 'block';
+  document.getElementById('wheelKeyName').style.color = col;
+  document.getElementById('wheelKeyName').textContent = `${key} — ${noteName}`;
+
+  const harmonic = getHarmonicKeys(key);
+
+  // Only tracks WITH a valid camelot key
+  const validTracks = db.tracks.filter(t => t.camelot && /^\d{1,2}[AB]$/.test(t.camelot));
+
+  const groups = [
+    { label: '✦ PERFECTA — misma tonalidad', sub: 'Mezcla directa sin cambio armónico', keys: harmonic.perfect, tag: 'PERFECT', tagClass: 'affinity-perfect' },
+    { label: '↕ ADYACENTES — ±1 semitono mismo modo', sub: 'Subida o bajada de energía suave', keys: harmonic.adjacent, tag: 'GOOD', tagClass: 'affinity-good' },
+    { label: '⇄ CAMBIO DE MODO — mayor ↔ menor', sub: 'Cambio de color, misma tónica', keys: harmonic.modeSwap, tag: 'COLOR', tagClass: 'affinity-ok' },
+    { label: '◈ MIXTO — adyacentes modo opuesto', sub: 'Tensión controlada, transición creativa', keys: harmonic.energy, tag: 'ENERGY', tagClass: 'affinity-ok' },
+  ];
+
+  let html = '';
+
+  groups.forEach(g => {
+    const tracks = validTracks.filter(t => g.keys.includes(t.camelot));
+    if (!tracks.length) return;
+
+    html += `
+      <div style="margin-bottom:20px">
+        <div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);margin-bottom:4px;display:flex;align-items:center;gap:8px">
+          ${g.label}
+          <span style="flex:1;height:1px;background:var(--border);display:inline-block"></span>
+          <span style="font-size:9px">${tracks.length} tracks</span>
+        </div>
+        <div style="font-size:11px;color:var(--dim);margin-bottom:8px">${g.sub}</div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          ${tracks.map(t => {
+            const alb = db.albums.find(a => a.id === t.albumId) || { title: '?' };
+            const tCol = CAM_COLORS[parseInt(t.camelot)] || '#888';
+            return `
+              <div onclick="loadInPerf('${t.id}')" style="display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:8px 12px;cursor:pointer;transition:all 0.15s" 
+                onmouseover="this.style.borderColor='${tCol}44';this.style.background='${tCol}08'"
+                onmouseout="this.style.borderColor='var(--border)';this.style.background='var(--surface)'">
+                <div style="width:30px;height:30px;border-radius:50%;background:${tCol};display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:9px;font-weight:700;color:#000;flex-shrink:0">${t.camelot}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.name)}</div>
+                  <div style="font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(alb.title)}</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-shrink:0;align-items:center">
+                  ${t.bpm ? `<span style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);padding:2px 7px;border-radius:3px">${t.bpm}</span>` : ''}
+                  <span class="suggestion-affinity ${g.tagClass}" style="font-size:9px">${g.tag}</span>
+                  <button onclick="event.stopPropagation();loadInPerf('${t.id}')" style="background:var(--accent);border:none;color:#000;font-family:'Space Mono',monospace;font-size:9px;padding:4px 8px;border-radius:3px;cursor:pointer;font-weight:700">▶</button>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  });
+
+  if (!html) {
+    html = `<div class="empty-state"><h3>SIN TRACKS</h3><p>No tienes vinilos en tonalidades compatibles con ${key}</p></div>`;
+  }
+
+  document.getElementById('camelotResults').innerHTML = html;
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// PERFORMANCE MODE
+// ═══════════════════════════════════════════════════════════════════════
+
+let setlist = [];
+let currentPerfTrack = null;
+
+function populateTrackSelector() {
+  const sel = document.getElementById('trackSelector');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Selecciona un track para comenzar —</option>' +
+    db.tracks.map(t => {
+      const album = db.albums.find(a=>a.id===t.albumId)||{title:'?'};
+      return `<option value="${t.id}">[${t.camelot||'?'}] ${t.name} — ${album.title} (${t.bpm||'?'} BPM)</option>`;
+    }).join('');
+  sel.value = cur;
+}
+
+function selectTrackForPerf() {
+  const id = document.getElementById('trackSelector').value;
+  if (!id) return;
+  loadInPerf(id);
+}
+
+function loadInPerf(trackId) {
+  const track = db.tracks.find(t=>t.id===trackId);
+  if (!track) return;
+  
+  // Switch to performance tab
+  switchTab('performance');
+  document.getElementById('trackSelector').value = trackId;
+  
+  currentPerfTrack = track;
+  const album = db.albums.find(a=>a.id===track.albumId)||{title:'?',artist:'?'};
+  
+  document.getElementById('perfEmpty').style.display = 'none';
+  document.getElementById('perfContent').style.display = 'block';
+  
+  const color = getCamelotColor(track.camelot);
+  document.getElementById('nowPlayingCard').innerHTML = `
+    <div class="now-playing-badge" style="background:${color}">${track.camelot||'?'}</div>
+    <div class="now-playing-title">${track.name}</div>
+    <div class="now-playing-artist">${album.title} · ${album.artist||''}</div>
+    <div class="now-playing-meta">
+      <span class="tag bpm">${track.bpm||'?'} BPM</span>
+      <span class="tag key">${track.camelot||'?'} — ${CAMELOT_KEYS[track.camelot]||''}</span>
+      <span class="tag">${track.duration||'—'}</span>
+    </div>
+  `;
+  
+  // Add to setlist if not last entry
+  if (!setlist.length || setlist[setlist.length-1].id !== trackId) {
+    setlist.push(track);
+    renderSetlist();
+  }
+  
+  renderPerfSuggestions(track);
+}
+
+function renderPerfSuggestions(track) {
+  const harmonic = getHarmonicKeys(track.camelot || '8A');
+  const container = document.getElementById('perfSuggestions');
+
+  const validTracks = db.tracks.filter(t =>
+    t.id !== track.id && t.camelot && /^\d{1,2}[AB]$/.test(t.camelot)
+  );
+
+  const groups = [
+    { label: '✦ PERFECT — misma tonalidad', sub: 'Mezcla directa, sin cambio armónico', keys: harmonic.perfect,  tag: 'PERFECT', tagColor: '#6bcb77', tagBg: 'rgba(107,203,119,0.15)', border: 'rgba(107,203,119,0.3)' },
+    { label: '↕ GOOD — adyacentes mismo modo', sub: 'Subida o bajada de energía suave (±1)', keys: harmonic.adjacent, tag: 'GOOD',    tagColor: '#e8ff3c', tagBg: 'rgba(232,255,60,0.1)',  border: 'rgba(232,255,60,0.25)' },
+    { label: '⇄ COLOR — cambio de modo',       sub: 'Mayor ↔ menor, misma tónica',           keys: harmonic.modeSwap, tag: 'COLOR',   tagColor: '#22d3ee', tagBg: 'rgba(34,211,238,0.1)',  border: 'rgba(34,211,238,0.25)' },
+    { label: '◈ ENERGY — adyacentes modo opuesto', sub: 'Tensión controlada, transición creativa', keys: harmonic.energy, tag: 'ENERGY', tagColor: '#f97316', tagBg: 'rgba(249,115,22,0.1)', border: 'rgba(249,115,22,0.25)' },
+  ];
+
+  let html = '';
+  let total = 0;
+
+  groups.forEach(g => {
+    const tracks = validTracks
+      .filter(t => g.keys.includes(t.camelot))
+      .sort((a,b) => Math.abs((a.bpm||0)-(track.bpm||0)) - Math.abs((b.bpm||0)-(track.bpm||0)));
+    if (!tracks.length) return;
+    total += tracks.length;
+
+    html += `
+      <div style="margin-bottom:22px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:3px">
+          <span style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase">${g.label}</span>
+          <span style="flex:1;height:1px;background:var(--border)"></span>
+          <span style="background:${g.tagBg};color:${g.tagColor};border:1px solid ${g.border};font-family:'Space Mono',monospace;font-size:9px;font-weight:700;padding:2px 8px;border-radius:3px">${g.tag}</span>
+        </div>
+        <div style="font-size:11px;color:var(--dim);margin-bottom:8px;font-style:italic">${g.sub}</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">
+          ${g.keys.map(k => {
+            const col = CAM_COLORS[parseInt(k)] || '#888';
+            return `<span style="background:${col}18;border:1px solid ${col}44;border-radius:4px;padding:2px 9px;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:${col}">${k} <span style="font-weight:400;color:var(--muted);font-size:9px">${CAM_NOTE_NAMES[k]||''}</span></span>`;
+          }).join('')}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          ${tracks.map(t => {
+            const alb = db.albums.find(a => a.id === t.albumId) || { title: '?' };
+            const col = CAM_COLORS[parseInt(t.camelot)] || '#888';
+            const diff = (track.bpm && t.bpm) ? t.bpm - track.bpm : null;
+            const diffStr = diff !== null
+              ? `<span style="font-family:'Space Mono',monospace;font-size:10px;color:${Math.abs(diff)<=2?'#6bcb77':Math.abs(diff)<=5?'#e8ff3c':'var(--muted)'}">${diff>0?'+':''}${diff}</span>`
+              : '';
+            return `
+              <div onclick="loadInPerf('${t.id}')"
+                style="display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:8px 12px;cursor:pointer;transition:all 0.15s"
+                onmouseover="this.style.borderColor='${col}55';this.style.background='${col}0a'"
+                onmouseout="this.style.borderColor='var(--border)';this.style.background='var(--surface)'">
+                <div style="width:32px;height:32px;border-radius:50%;background:${col};display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:9px;font-weight:700;color:#000;flex-shrink:0">${t.camelot}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.name)}</div>
+                  <div style="font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(alb.title)}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:7px;flex-shrink:0">
+                  ${t.bpm ? `<span style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted)">${t.bpm}</span>` : ''}
+                  ${diffStr}
+                  <button onclick="event.stopPropagation();loadInPerf('${t.id}')"
+                    style="background:var(--accent);border:none;color:#000;font-family:'Space Mono',monospace;font-size:9px;font-weight:700;padding:5px 9px;border-radius:3px;cursor:pointer">▶</button>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  });
+
+  if (!total) {
+    html = `<div class="empty-state"><h3>SIN SUGERENCIAS</h3><p>No hay tracks con tonalidad compatible en tu colección</p></div>`;
+  }
+
+  container.innerHTML = html;
+}
+
+
+function renderSetlist() {
+  const container = document.getElementById('setlist');
+  if (!setlist.length) { container.innerHTML = ''; return; }
+  container.innerHTML = setlist.map((t,i) => {
+    const alb = db.albums.find(a=>a.id===t.albumId)||{title:'?'};
+    const color = getCamelotColor(t.camelot);
+    let connector = '';
+    if (i > 0) {
+      const prev = setlist[i-1];
+      const compat = getHarmonicKeys(prev.camelot||'8A');
+      const allCompatKeys = [...compat.perfect, ...compat.adjacent, ...compat.modeSwap, ...compat.energy];
+      if (compat.perfect.includes(t.camelot)) connector = '✓ PERFECT';
+      else if (compat.adjacent.includes(t.camelot)) connector = '↕ GOOD';
+      else if (compat.modeSwap.includes(t.camelot)) connector = '⇄ COLOR';
+      else if (compat.energy.includes(t.camelot)) connector = '◈ ENERGY';
+      else connector = '⚠ TENSO';
+    }
+    return `
+      ${i>0?`<div style="padding:2px 12px;font-family:'Space Mono',monospace;font-size:9px;color:var(--muted)">${connector}</div>`:''}
+      <div class="setlist-entry">
+        <span class="setlist-num">${i+1}</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:${color};display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:8px;font-weight:700;color:#000;flex-shrink:0">${t.camelot}</div>
+        <span style="flex:1">${t.name}</span>
+        <span style="font-size:11px;color:var(--muted)">${alb.title}</span>
+        <span class="tag">${t.bpm||'?'} BPM</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function clearSetlist() {
+  setlist = [];
+  renderSetlist();
+}
+
+function clearPerf() {
+  currentPerfTrack = null;
+  document.getElementById('perfEmpty').style.display = 'block';
+  document.getElementById('perfContent').style.display = 'none';
+  document.getElementById('trackSelector').value = '';
+}
+
+function exportSetlist() {
+  if (!setlist.length) { showToast('No hay tracks en el setlist', 'error'); return; }
+  const lines = ['VINYL OS — SETLIST EXPORT', '='+'='.repeat(40), ''];
+  setlist.forEach((t,i)=>{
+    const alb = db.albums.find(a=>a.id===t.albumId)||{title:'?'};
+    lines.push(`${i+1}. [${t.camelot}] ${t.name} — ${alb.title} (${t.bpm||'?'} BPM)`);
+  });
+  const blob = new Blob([lines.join('\n')], {type:'text/plain'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'setlist.txt'; a.click();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// AUTO-FETCH (AI-powered)
+// ═══════════════════════════════════════════════════════════════════════
+
+let fetchedAlbumData = null;
+
+function confirmFetchedAlbum() {
+  if (!fetchedAlbumData) return;
+  
+  const albumId = 'album_' + Date.now();
+  const album = {
+    id: albumId,
+    title: fetchedAlbumData.title,
+    artist: fetchedAlbumData.artist||'',
+    link: fetchedAlbumData.link||''
+  };
+  
+  const tracks = fetchedAlbumData.tracks.map((t,i) => ({
+    id: albumId+'_t'+i,
+    albumId: albumId,
+    side: t.side,
+    name: t.name,
+    bpm: t.bpm,
+    key: t.key||t.camelot,
+    camelot: normalizeCamelot(t.camelot)||'8A',
+    duration: t.duration
+  }));
+  
+  db.albums.push(album);
+  db.tracks.push(...tracks);
+  saveDB();
+  
+  showToast(`✓ "${album.title}" añadido con ${tracks.length} tracks`, 'success');
+  
+  document.getElementById('fetchUrl').value = '';
+  document.getElementById('fetchStatus').className = 'fetch-status';
+  document.getElementById('fetchPreview').style.display = 'none';
+  fetchedAlbumData = null;
+  
+  switchTab('library');
+  renderLibrary();
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// MANUAL ADD
+// ═══════════════════════════════════════════════════════════════════════
+
+let manualTrackCount = 0;
+
+function addManualTrackRow() {
+  manualTrackCount++;
+  const row = document.createElement('div');
+  row.className = 'preview-track';
+  row.id = 'mtr_' + manualTrackCount;
+  const side = String.fromCharCode(65 + Math.floor((manualTrackCount-1)/2)) + ((manualTrackCount-1)%2+1);
+  row.innerHTML = `
+    <input placeholder="${side}" style="padding:4px 6px">
+    <input placeholder="Nombre del track" style="padding:4px 6px">
+    <input placeholder="140" type="number" style="padding:4px 6px">
+    <input placeholder="6A" style="padding:4px 6px">
+    <input placeholder="7:30" style="padding:4px 6px">
+  `;
+  document.getElementById('manualTrackList').appendChild(row);
+}
+
+function saveManualAlbum() {
+  const title = document.getElementById('manualAlbum').value.trim();
+  const link = document.getElementById('manualLink').value.trim();
+  const artist = document.getElementById('manualArtist').value.trim();
+  
+  if (!title) { showToast('Introduce el título del álbum', 'error'); return; }
+  
+  const rows = document.querySelectorAll('#manualTrackList .preview-track:not(:first-child)');
+  if (!rows.length) { showToast('Añade al menos un track', 'error'); return; }
+  
+  const albumId = 'album_' + Date.now();
+  const album = { id: albumId, title, artist, link };
+  
+  const tracks = [];
+  rows.forEach((row, i) => {
+    const inputs = row.querySelectorAll('input');
+    const name = inputs[1].value.trim();
+    if (!name) return;
+    tracks.push({
+      id: albumId+'_t'+i,
+      albumId,
+      side: inputs[0].value.trim() || String.fromCharCode(65+Math.floor(i/2))+(i%2+1),
+      name,
+      bpm: parseInt(inputs[2].value)||null,
+      camelot: normalizeCamelot(inputs[3].value.trim())||inputs[3].value.trim()||'8A',
+      duration: inputs[4].value.trim()
+    });
+  });
+  
+  db.albums.push(album);
+  db.tracks.push(...tracks);
+  saveDB();
+  
+  showToast(`✓ "${title}" guardado con ${tracks.length} tracks`, 'success');
+  
+  document.getElementById('manualAlbum').value = '';
+  document.getElementById('manualLink').value = '';
+  document.getElementById('manualArtist').value = '';
+  document.getElementById('manualTrackList').querySelectorAll('.preview-track:not(:first-child)').forEach(r=>r.remove());
+  manualTrackCount = 0;
+  
+  switchTab('library');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// GOOGLE SHEETS IMPORT
+// ═══════════════════════════════════════════════════════════════════════
+
+async function importFromJSON() {
+  const raw = document.getElementById('jsonImportArea').value.trim();
+  const status = document.getElementById('jsonImportStatus');
+  if (!raw) { showToast('Pega el JSON primero', 'error'); return; }
+
+  let data;
+  try {
+    const clean = raw.replace(/^```[a-z]*\n?/,'').replace(/\n?```$/,'').trim();
+    const match = clean.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('No se encontró JSON válido');
+    data = JSON.parse(match[0]);
+  } catch(e) {
+    status.className = 'fetch-status error';
+    status.textContent = '✗ JSON inválido: ' + e.message;
+    return;
+  }
+
+  if (!data.title || !data.tracks || !data.tracks.length) {
+    status.className = 'fetch-status error';
+    status.textContent = '✗ Falta "title" o "tracks" en el JSON';
+    return;
+  }
+
+  const albumId = 'album_' + Date.now();
+  const album = { id: albumId, title: data.title, artist: data.artist||'', link: data.link||'' };
+  const tracks = data.tracks.map((t, i) => ({
+    id: albumId + '_t' + i,
+    albumId,
+    side: t.side || String.fromCharCode(65+Math.floor(i/2))+(i%2+1),
+    name: t.name || 'Track '+(i+1),
+    bpm: parseInt(t.bpm)||null,
+    camelot: normalizeCamelot(t.camelot||t.key||'')||t.camelot||'',
+    duration: t.duration||''
+  }));
+
+  db.albums.push(album);
+  db.tracks.push(...tracks);
+  saveDB();
+
+  document.getElementById('jsonImportArea').value = '';
+  status.className = 'fetch-status success';
+  status.textContent = `✓ "${album.title}" añadido con ${tracks.length} tracks`;
+  showToast(`✓ "${album.title}" añadido`, 'success');
+  setTimeout(() => switchTab('library'), 1200);
+}
+
+
+async function importFromSheets() {
+  const url = document.getElementById('sheetsUrl').value.trim();
+  if (!url) { showToast('Introduce la URL del CSV de Google Sheets', 'error'); return; }
+
+  const status = document.getElementById('sheetsStatus');
+  status.className = 'fetch-status loading';
+  status.textContent = '⏳ Importando desde Google Sheets...';
+
+  try {
+    const csvUrl = url.includes('pub?') ? url : url.replace('/edit', '/pub') + '?output=csv';
+    const resp = await fetch(csvUrl);
+    if (!resp.ok) throw new Error('No se pudo acceder. Asegúrate de que el archivo está publicado como CSV.');
+    const csv = await resp.text();
+    parseAndImportCSV(csv);
+    status.className = 'fetch-status success';
+    status.textContent = '✓ Importación completada';
+  } catch(e) {
+    status.className = 'fetch-status error';
+    status.textContent = '✗ ' + e.message;
+  }
+}
+
+function parseAndImportCSV(csv) {
+  const lines = csv.trim().split('\n').map(l => l.split(',').map(c => c.replace(/^"|"$/g,'').trim()));
+  if (lines.length < 2) return;
+  
+  const headers = lines[0].map(h=>h.toLowerCase());
+  const titleIdx = headers.findIndex(h=>h.includes('title')||h.includes('álbum')||h.includes('album'));
+  const trackIdx = headers.findIndex(h=>h.includes('track')||h.includes('canción'));
+  const bpmIdx = headers.findIndex(h=>h.includes('bpm'));
+  const keyIdx = headers.findIndex(h=>h.includes('key')||h.includes('camelot'));
+  const durIdx = headers.findIndex(h=>h.includes('dur'));
+  const linkIdx = headers.findIndex(h=>h.includes('link')||h.includes('url')||h.includes('bandcamp'));
+  
+  const albumMap = {};
+  
+  lines.slice(1).forEach((row, i) => {
+    if (!row.length || !row[0]) return;
+    const albumTitle = titleIdx>=0 ? row[titleIdx] : row[0];
+    if (!albumTitle) return;
+    
+    if (!albumMap[albumTitle]) {
+      albumMap[albumTitle] = {
+        id: 'imported_' + Date.now() + '_' + Object.keys(albumMap).length,
+        title: albumTitle,
+        artist: '',
+        link: linkIdx>=0 ? row[linkIdx] : '',
+        tracks: []
+      };
+    }
+    
+    const trackName = trackIdx>=0 ? row[trackIdx] : (row[1]||'Track '+(i+1));
+    const bpm = bpmIdx>=0 ? parseInt(row[bpmIdx])||null : null;
+    const rawKey = keyIdx>=0 ? row[keyIdx] : '';
+    const camelot = normalizeCamelot(rawKey)||rawKey||'8A';
+    const duration = durIdx>=0 ? row[durIdx] : '';
+    
+    const alb = albumMap[albumTitle];
+    alb.tracks.push({
+      id: alb.id+'_t'+alb.tracks.length,
+      albumId: alb.id,
+      side: String.fromCharCode(65+Math.floor(alb.tracks.length/2))+(alb.tracks.length%2+1),
+      name: trackName,
+      bpm, camelot, duration
+    });
+  });
+  
+  // Merge (avoid duplicates)
+  Object.values(albumMap).forEach(alb => {
+    if (!db.albums.find(a=>a.title===alb.title)) {
+      const { tracks, ...albumData } = alb;
+      db.albums.push(albumData);
+      db.tracks.push(...tracks);
+    }
+  });
+  
+  saveDB();
+  showToast(`✓ ${Object.keys(albumMap).length} álbumes importados`, 'success');
+  switchTab('library');
+  renderLibrary();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// IMPORT/EXPORT
+// ═══════════════════════════════════════════════════════════════════════
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'vinyl-os-backup.json'; a.click();
+  showToast('Colección exportada', 'success');
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = evt => {
+    try {
+      if (file.name.endsWith('.json')) {
+        db = JSON.parse(evt.target.result);
+        saveDB();
+        renderLibrary();
+        showToast('✓ Colección importada', 'success');
+      } else if (file.name.endsWith('.csv')) {
+        parseAndImportCSV(evt.target.result);
+      }
+    } catch(err) {
+      showToast('Error al importar el archivo', 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════════════════════════════════
+
+function showAlbumDetail(albumId) {
+  const album = db.albums.find(a=>a.id===albumId);
+  if (!album) return;
+  renderAlbumModal(albumId, false);
+  document.getElementById('trackModal').classList.add('open');
+}
+
+function renderAlbumModal(albumId, editMode) {
+  const album = db.albums.find(a=>a.id===albumId);
+  if (!album) return;
+  const tracks = db.tracks.filter(t=>t.albumId===albumId);
+
+  // Editable input style
+  const iStyle = `background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:3px;padding:3px 6px;font-family:'DM Sans',sans-serif;font-size:12px;outline:none;width:100%`;
+
+  if (editMode) {
+    document.getElementById('modalTitle').innerHTML = `<input id="editAlbumTitle" value="${esc(album.title)}" style="${iStyle};font-size:15px;font-weight:500">`;
+  } else {
+    document.getElementById('modalTitle').textContent = album.title;
+  }
+
+  let albumMetaHtml;
+  if (editMode) {
+    albumMetaHtml = `
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">
+        <input id="editAlbumArtist" value="${esc(album.artist||'')}" placeholder="Artista / Label" style="${iStyle}">
+        <input id="editAlbumLink" value="${esc(album.link||'')}" placeholder="Link (Bandcamp / Beatport)" style="${iStyle}">
+      </div>`;
+  } else {
+    albumMetaHtml = `
+      <div style="margin-bottom:12px">
+        <div style="font-size:12px;color:var(--muted)">${esc(album.artist||'Various Artists')}</div>
+        ${album.link ? `<a href="${album.link}" target="_blank" style="font-size:12px;color:var(--accent)">Ver en Bandcamp →</a>` : ''}
+      </div>`;
+  }
+
+  const tracksHtml = tracks.map((t,i) => {
+    const color = getCamelotColor(t.camelot);
+    if (editMode) {
+      return `
+        <div style="display:grid;grid-template-columns:32px 44px 1fr 68px 54px 32px;gap:5px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
+          <div style="width:28px;height:28px;border-radius:50%;background:${color};display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:8px;font-weight:700;color:#000;cursor:pointer" onclick="cycleTrackKey('${t.id}','${albumId}')" title="Click para cambiar key">${t.camelot||'?'}</div>
+          <input value="${esc(t.side)}" placeholder="A1" onchange="updateTrackField('${t.id}','side',this.value)" style="${iStyle}">
+          <input value="${esc(t.name)}" placeholder="Nombre" onchange="updateTrackField('${t.id}','name',this.value)" style="${iStyle}">
+          <input value="${t.camelot||''}" placeholder="6A" onchange="updateTrackField('${t.id}','camelot',normalizeCamelot(this.value)||this.value);renderAlbumModal('${albumId}',true)" style="${iStyle}">
+          <input value="${t.bpm||''}" type="number" placeholder="BPM" onchange="updateTrackField('${t.id}','bpm',parseInt(this.value)||null)" style="${iStyle}">
+          <button onclick="deleteTrack('${t.id}','${albumId}')" style="background:none;border:none;color:var(--accent2);cursor:pointer;font-size:14px;padding:0" title="Eliminar track">✕</button>
+        </div>`;
+    } else {
+      return `
+        <div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+          <div style="width:28px;height:28px;border-radius:50%;background:${color};display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:8px;font-weight:700;color:#000">${t.camelot||'?'}</div>
+          <span style="font-size:11px;color:var(--muted);width:24px;flex-shrink:0">${esc(t.side)}</span>
+          <span style="flex:1;font-size:13px">${esc(t.name)}</span>
+          <span class="tag bpm">${t.bpm||'?'}</span>
+          <button class="btn" style="padding:5px 10px;font-size:9px" onclick="loadInPerf('${t.id}');closeModalDirect()">▶</button>
+        </div>`;
+    }
+  }).join('');
+
+  const editHeaderHtml = editMode ? `
+    <div style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--muted);display:grid;grid-template-columns:32px 44px 1fr 68px 54px 32px;gap:5px;padding:0 0 4px;border-bottom:1px solid var(--dim)">
+      <div></div><div>LADO</div><div>NOMBRE</div><div>CAMELOT</div><div>BPM</div><div></div>
+    </div>` : '';
+
+  const addTrackHtml = editMode ? `
+    <button onclick="addTrackToAlbum('${albumId}')" style="margin-top:10px;background:none;border:1px dashed var(--dim);color:var(--muted);padding:6px 12px;border-radius:4px;cursor:pointer;font-size:11px;font-family:'Space Mono',monospace;width:100%;letter-spacing:1px">+ AÑADIR TRACK</button>` : '';
+
+  const actionsHtml = editMode ? `
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="saveAlbumEdits('${albumId}')">💾 GUARDAR</button>
+      <button class="btn secondary" onclick="renderAlbumModal('${albumId}',false)">✕ CANCELAR</button>
+      <button class="btn danger" style="font-size:10px;margin-left:auto" onclick="deleteAlbum('${albumId}')">🗑 ELIMINAR ÁLBUM</button>
+    </div>` : `
+    <div style="margin-top:14px;display:flex;gap:8px">
+      <button class="btn secondary" onclick="renderAlbumModal('${albumId}',true)">✏️ EDITAR</button>
+      <button class="btn" style="padding:6px 12px;font-size:10px" onclick="loadInPerf(db.tracks.find(t=>t.albumId==='${albumId}')?.id);closeModalDirect()">▶ PLAY FIRST</button>
+      <button class="btn danger" style="font-size:10px;margin-left:auto" onclick="deleteAlbum('${albumId}')">🗑 ELIMINAR</button>
+    </div>`;
+
+  document.getElementById('modalContent').innerHTML = albumMetaHtml + editHeaderHtml + `<div>${tracksHtml}</div>` + addTrackHtml + actionsHtml;
+}
+
+function updateTrackField(trackId, field, value) {
+  const t = db.tracks.find(t=>t.id===trackId);
+  if (t) { t[field] = value; saveDB(); }
+}
+
+function cycleTrackKey(trackId, albumId) {
+  // Allow clicking the badge to open key edit inline - just focuses the camelot input
+  const inputs = document.querySelectorAll(`input[onchange*="'${trackId}'"]`);
+  if (inputs[2]) inputs[2].focus();
+}
+
+function deleteTrack(trackId, albumId) {
+  if (!confirm('¿Eliminar este track?')) return;
+  db.tracks = db.tracks.filter(t=>t.id!==trackId);
+  saveDB();
+  renderAlbumModal(albumId, true);
+  renderLibrary();
+}
+
+function addTrackToAlbum(albumId) {
+  const tracks = db.tracks.filter(t=>t.albumId===albumId);
+  const lastSide = tracks.length ? tracks[tracks.length-1].side : 'A1';
+  const newTrack = {
+    id: albumId+'_t'+Date.now(),
+    albumId,
+    side: '',
+    name: 'Nuevo track',
+    bpm: null,
+    camelot: '',
+    duration: ''
+  };
+  db.tracks.push(newTrack);
+  saveDB();
+  renderAlbumModal(albumId, true);
+}
+
+function saveAlbumEdits(albumId) {
+  const album = db.albums.find(a=>a.id===albumId);
+  if (!album) return;
+
+  const titleEl = document.getElementById('editAlbumTitle');
+  const artistEl = document.getElementById('editAlbumArtist');
+  const linkEl = document.getElementById('editAlbumLink');
+
+  if (titleEl) album.title = titleEl.value.trim() || album.title;
+  if (artistEl) album.artist = artistEl.value.trim();
+  if (linkEl) album.link = linkEl.value.trim();
+
+  saveDB();
+  renderLibrary();
+  renderAlbumModal(albumId, false);
+  showToast('✓ Álbum guardado', 'success');
+}
+
+function esc(s) {
+  return (s||'').toString().replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function deleteAlbum(albumId) {
+  if (!confirm('¿Seguro que quieres eliminar este álbum?')) return;
+  db.albums = db.albums.filter(a=>a.id!==albumId);
+  db.tracks = db.tracks.filter(t=>t.albumId!==albumId);
+  saveDB();
+  closeModalDirect();
+  renderLibrary();
+  showToast('Álbum eliminado', 'success');
+}
+
+function closeModal(e) { if (e.target===e.currentTarget) closeModalDirect(); }
+function closeModalDirect() { document.getElementById('trackModal').classList.remove('open'); }
+
+// ═══════════════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════════════
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// PWA — MANIFEST + ICON + SERVICE WORKER
+// ═══════════════════════════════════════════════════════════════════════
+
+function setupPWA() {
+  // Generate icon via canvas
+  const canvas = document.createElement('canvas');
+  canvas.width = 512; canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  // Background
+  ctx.fillStyle = '#080808';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Outer ring
+  ctx.beginPath();
+  ctx.arc(256, 256, 220, 0, Math.PI*2);
+  ctx.strokeStyle = '#e8ff3c';
+  ctx.lineWidth = 14;
+  ctx.stroke();
+
+  // Inner ring
+  ctx.beginPath();
+  ctx.arc(256, 256, 100, 0, Math.PI*2);
+  ctx.strokeStyle = '#333';
+  ctx.lineWidth = 8;
+  ctx.stroke();
+
+  // Groove lines
+  [160, 185, 205].forEach(r => {
+    ctx.beginPath();
+    ctx.arc(256, 256, r, 0, Math.PI*2);
+    ctx.strokeStyle = '#1a1a1a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+
+  // Center hole
+  ctx.beginPath();
+  ctx.arc(256, 256, 18, 0, Math.PI*2);
+  ctx.fillStyle = '#e8ff3c';
+  ctx.fill();
+
+  // Text
+  ctx.fillStyle = '#e8ff3c';
+  ctx.font = 'bold 72px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('V', 256, 248);
+  ctx.font = 'bold 28px monospace';
+  ctx.fillStyle = '#666';
+  ctx.fillText('VINYL OS', 256, 292);
+
+  const iconUrl = canvas.toDataURL('image/png');
+
+  // Set apple touch icon
+  document.getElementById('appleTouchIcon').href = iconUrl;
+
+  // Create manifest blob
+  const manifest = {
+    name: 'VINYL OS — DJ Library',
+    short_name: 'VINYL OS',
+    description: 'DJ vinyl collection manager with Camelot wheel',
+    start_url: '.',
+    display: 'standalone',
+    background_color: '#080808',
+    theme_color: '#080808',
+    orientation: 'any',
+    icons: [
+      { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+      { src: iconUrl, sizes: '192x192', type: 'image/png' }
+    ]
+  };
+
+  const manifestBlob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+  const manifestUrl = URL.createObjectURL(manifestBlob);
+  document.getElementById('pwaManifest').href = manifestUrl;
+
+  // Register service worker inline via blob
+  const swCode = `
+    const CACHE = 'vinyl-os-v1';
+    self.addEventListener('install', e => {
+      e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/'])));
+      self.skipWaiting();
+    });
+    self.addEventListener('activate', e => {
+      e.waitUntil(caches.keys().then(keys =>
+        Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))
+      ));
+      self.clients.claim();
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(
+        caches.match(e.request).then(r => r || fetch(e.request).catch(() => r))
+      );
+    });
+  `;
+
+  if ('serviceWorker' in navigator) {
+    const swBlob = new Blob([swCode], {type:'application/javascript'});
+    const swUrl = URL.createObjectURL(swBlob);
+    navigator.serviceWorker.register(swUrl).catch(()=>{});
+  }
+}
+
+// Run PWA setup after load
+window.addEventListener('load', setupPWA);
+
+
+loadDB();
+renderLibrary();
+addManualTrackRow();
+
+// Add initial track rows
+addManualTrackRow();
+
+// Fix nav buttons
+document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+  const tabs = ['library','camelot','performance','add'];
+  btn.onclick = () => switchTab(tabs[i]);
+});
+</script>
+</body>
+</html>
